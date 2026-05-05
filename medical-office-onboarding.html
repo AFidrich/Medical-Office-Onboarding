@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Office Onboarding</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #eeebe4;
+  --border: #ddd9d0;
+  --accent: #1a4a3a;
+  --accent-light: #2d7a5f;
+  --accent2: #b8722a;
+  --accent3: #2a5a7a;
+  --danger: #b03020;
+  --success: #1e6b45;
+  --text: #1a1a1a;
+  --muted: #7a7068;
+  --card: #faf9f6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── WELCOME ── */
+#welcome {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 10% 80%, rgba(26,74,58,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 20%, rgba(42,90,122,0.07) 0%, transparent 55%),
+    var(--bg);
+}
+
+.welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(26,74,58,0.08);
+  border: 1px solid rgba(26,74,58,0.2);
+  color: var(--accent);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+.welcome-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.2rem;
+  max-width: 660px;
+  color: var(--accent);
+}
+
+.welcome-title span { color: var(--accent2); }
+
+.welcome-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 500px;
+  margin: 0 auto 2.5rem;
+  font-weight: 400;
+  font-family: 'Lora', serif;
+  font-style: italic;
+}
+
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  max-width: 680px;
+  margin: 0 auto 2.5rem;
+  text-align: left;
+}
+
+.level-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  transition: box-shadow 0.2s;
+}
+.level-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+.lc-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
+.lc-level { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 4px; }
+.lc-level.n { color: var(--success); }
+.lc-level.f { color: var(--accent2); }
+.lc-level.p { color: var(--accent3); }
+.lc-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+.lc-desc { font-size: 0.78rem; color: var(--muted); }
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 14px 36px;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+.btn-primary:hover { background: var(--accent-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,74,58,0.25); }
+
+/* ── APP LAYOUT ── */
+#app { flex-direction: row !important; }
+
+.sidebar {
+  width: 272px;
+  min-width: 272px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 1.4rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 38px;
+  height: 38px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  flex-shrink: 0;
+}
+
+.sl-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+.sl-sub { color: var(--muted); font-size: 0.72rem; }
+
+.progress-wrap { padding: 1.2rem 1.5rem 0; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+.progress-outer { background: var(--surface2); border-radius: 10px; height: 5px; overflow: hidden; }
+.progress-inner { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 10px; transition: width 0.5s ease; }
+
+.phase-label {
+  padding: 1rem 1.5rem 0.3rem;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.6rem 1.5rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-left: 3px solid transparent;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: none;
+}
+.lesson-row:hover { background: var(--surface2); }
+.lesson-row.active { background: rgba(26,74,58,0.06); border-left-color: var(--accent); color: var(--text); }
+.lesson-row.done { color: var(--success); }
+.lesson-row.locked { opacity: 0.4; cursor: default; }
+
+.l-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.lesson-row.done .l-num { background: var(--success); color: white; }
+.lesson-row.active .l-num { background: var(--accent); color: white; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── MAIN ── */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2.5rem 3.5rem;
+  max-width: 820px;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 1rem;
+  color: var(--muted);
+}
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Lesson content styles */
+.lesson-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--accent2);
+  margin-bottom: 0.8rem;
+}
+
+.lesson-main-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.lesson-meta {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.divider { height: 1px; background: var(--border); margin: 1.8rem 0; }
+
+.content-section { margin-bottom: 1.8rem; }
+
+.content-section h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.content-section p {
+  color: #3a3530;
+  margin-bottom: 0.8rem;
+  line-height: 1.8;
+  font-size: 0.93rem;
+}
+
+.info-box {
+  background: rgba(26,74,58,0.05);
+  border: 1px solid rgba(26,74,58,0.15);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 1rem 1.3rem;
+  margin: 1rem 0;
+  font-size: 0.88rem;
+  color: #2a3a30;
+}
+.info-box .ib-label { font-weight: 700; color: var(--accent); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+
+.warn-box {
+  background: rgba(184,114,42,0.06);
+  border: 1px solid rgba(184,114,42,0.2);
+  border-left: 3px solid var(--accent2);
+  border-radius: 0 10px 10px 0;
+  padding: 1rem 1.3rem;
+  margin: 1rem 0;
+  font-size: 0.88rem;
+  color: #3a2a10;
+}
+.warn-box .ib-label { font-weight: 700; color: var(--accent2); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+
+.step-list { list-style: none; margin: 0.8rem 0; }
+.step-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: #3a3530;
+}
+.step-list li:last-child { border-bottom: none; }
+.step-num {
+  width: 24px; height: 24px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+.col-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem;
+}
+.col-card .cc-title { font-weight: 700; font-size: 0.82rem; margin-bottom: 0.7rem; color: var(--accent); }
+.col-card ul { list-style: none; }
+.col-card ul li { font-size: 0.83rem; color: var(--muted); padding: 3px 0; display: flex; gap: 7px; }
+.col-card ul li::before { content: '·'; font-weight: 900; color: var(--accent2); }
+
+.shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; margin: 0.8rem 0; }
+.shortcut-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+.shortcut-key {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.quiz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 13px 30px;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 2rem;
+}
+.quiz-btn:hover { background: var(--accent-light); transform: translateY(-1px); }
+
+/* ── QUIZ ── */
+#quiz {
+  background: var(--bg);
+  padding: 2.5rem;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.quiz-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  gap: 1rem;
+}
+
+.quiz-top-title { font-weight: 800; font-size: 1.1rem; color: var(--accent); }
+.quiz-top-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+.q-dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.q-dot { width: 30px; height: 4px; border-radius: 2px; background: var(--border); transition: background 0.3s; }
+.q-dot.current { background: var(--accent2); }
+.q-dot.done { background: var(--success); }
+.q-dot.wrong { background: var(--danger); }
+
+.question-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 1rem;
+}
+
+.q-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 1rem; }
+
+.q-text {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  transition: all 0.15s;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+.opt:hover:not([disabled]) { border-color: var(--accent3); background: rgba(42,90,122,0.05); }
+.opt.selected { border-color: var(--accent3); background: rgba(42,90,122,0.08); }
+.opt.correct { border-color: var(--success) !important; background: rgba(30,107,69,0.08) !important; }
+.opt.wrong { border-color: var(--danger) !important; background: rgba(176,48,32,0.07) !important; }
+
+.opt-badge {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.opt.correct .opt-badge { background: var(--success); color: white; }
+.opt.wrong .opt-badge { background: var(--danger); color: white; }
+
+.expl {
+  background: rgba(26,74,58,0.05);
+  border: 1px solid rgba(26,74,58,0.12);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  font-size: 0.85rem;
+  color: #2a3a30;
+  margin-top: 1rem;
+  display: none;
+  line-height: 1.6;
+}
+.expl.show { display: block; }
+.expl strong { color: var(--accent); }
+
+.btn-next {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 11px 26px;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  display: none;
+  margin-top: 0.5rem;
+}
+.btn-next:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── RESULT ── */
+#result {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: var(--bg);
+}
+
+.result-ring {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  border: 6px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem auto 1.5rem;
+  position: relative;
+}
+.result-ring.great { border-color: var(--success); }
+.result-ring.ok { border-color: var(--accent2); }
+.result-ring.poor { border-color: var(--danger); }
+
+.result-num { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2.8rem; line-height: 1; }
+.result-num.great { color: var(--success); }
+.result-num.ok { color: var(--accent2); }
+.result-num.poor { color: var(--danger); }
+.result-denom { font-size: 0.8rem; color: var(--muted); }
+
+.result-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.5rem; margin-bottom: 0.5rem; }
+.result-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+.result-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+.btn-sec {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 12px 26px;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.btn-sec:hover { border-color: var(--accent3); color: var(--accent3); }
+
+@media (max-width: 768px) {
+  #app { flex-direction: column !important; }
+  .sidebar { width: 100%; min-width: unset; height: auto; position: relative; max-height: 220px; overflow-y: auto; }
+  .main-content { padding: 1.5rem; }
+  .two-col { grid-template-columns: 1fr; }
+  #quiz { padding: 1.5rem; }
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome" class="screen active">
+  <div class="welcome-eyebrow">📋 PVS Onboarding · MVZ Edition</div>
+  <h1 class="welcome-title">Medical Office<br><span>meistern.</span></h1>
+  <p class="welcome-sub">26 Lektionen · täglich 30 Minuten · von den ersten Klicks bis zur vollständigen Praxisautomatisierung.</p>
+
+  <div class="level-cards">
+    <div class="level-card">
+      <div class="lc-icon">🌱</div>
+      <div class="lc-level n">Einsteiger</div>
+      <div class="lc-title">Tag 1–10</div>
+      <div class="lc-desc">Oberfläche, Navigation, Kartei, erste Schritte</div>
+    </div>
+    <div class="level-card">
+      <div class="lc-icon">⚙️</div>
+      <div class="lc-level f">Fortgeschritten</div>
+      <div class="lc-title">Tag 11–20</div>
+      <div class="lc-desc">Abrechnung EBM/GOÄ, Termine, Dokumentation</div>
+    </div>
+    <div class="level-card">
+      <div class="lc-icon">🚀</div>
+      <div class="lc-level p">Profi</div>
+      <div class="lc-title">Tag 21–26</div>
+      <div class="lc-desc">Automatisierung, Prozesse, MVZ-Workflows</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startApp()">Onboarding starten →</button>
+</div>
+
+
+<!-- APP -->
+<div id="app" class="screen">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">MO</div>
+      <div>
+        <div class="sl-title">Medical Office</div>
+        <div class="sl-sub">Dein Lernpfad</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Fortschritt</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-outer"><div class="progress-inner" id="progressBar" style="width:0%"></div></div>
+    </div>
+    <div id="lessonNav"></div>
+    <div class="sidebar-footer">🔒 Fortschritt wird lokal gespeichert</div>
+  </nav>
+
+  <main class="main-content" id="mainContent">
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <span>Lektion wird geladen…</span>
+    </div>
+    <div id="lessonContent" style="display:none"></div>
+  </main>
+</div>
+
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-top">
+    <div>
+      <div class="quiz-top-title" id="quizTitle"></div>
+      <div class="quiz-top-sub">10 Multiple-Choice-Fragen</div>
+    </div>
+    <div class="q-dots" id="qDots"></div>
+  </div>
+  <div id="qArea"></div>
+  <button class="btn-next" id="btnNext" onclick="nextQ()">Weiter →</button>
+</div>
+
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div style="font-size:2.5rem;margin-bottom:0.5rem" id="resultEmoji">🎯</div>
+  <div class="result-ring" id="resultRing">
+    <div class="result-num" id="resultNum"></div>
+    <div class="result-denom">von 10</div>
+  </div>
+  <div class="result-title" id="resultTitle"></div>
+  <div class="result-sub" id="resultSub"></div>
+  <div class="result-btns">
+    <button class="btn-sec" onclick="retryQuiz()">Wiederholen</button>
+    <button class="btn-primary" onclick="goNextLesson()">Nächste Lektion →</button>
+  </div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════
+// LESSON DATA
+// ═══════════════════════════════════════
+const LESSONS = [
+  // PHASE 1 – EINSTEIGER
+  {
+    id:1, day:1, phase:1, title:"Die Medical Office Oberfläche", tag:"Navigation", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>🖥️ Der erste Eindruck</h3>
+        <p>Medical Office begrüßt dich mit einer klar gegliederten Benutzeroberfläche. Im Zentrum stehen vier Hauptbereiche: die <strong>Menüleiste</strong> oben, die <strong>Symbolleiste</strong> mit Schnellzugriffen, der <strong>Navigationsbaum</strong> links und der eigentliche <strong>Arbeitsbereich</strong> rechts.</p>
+        <p>Nimm dir beim ersten Start bewusst fünf Minuten, um die Oberfläche nur anzuschauen – ohne etwas anzuklicken. Du wirst schnell merken, dass alles einer logischen Struktur folgt.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Merksatz</div>
+        Medical Office ist modular aufgebaut: Jeder Bereich (Kartei, Termine, Abrechnung) ist ein eigenes Modul mit eigenem Fenster. Du kannst mehrere Module gleichzeitig offen haben.
+      </div>
+      <div class="content-section">
+        <h3>🗂️ Die vier Hauptmodule</h3>
+        <div class="two-col">
+          <div class="col-card">
+            <div class="cc-title">Tägliche Arbeit</div>
+            <ul>
+              <li>Patientenkartei</li>
+              <li>Terminbuch</li>
+              <li>Aufgaben & Wiedervorlagen</li>
+              <li>Nachrichteneingang</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <div class="cc-title">Abrechnung & Verwaltung</div>
+            <ul>
+              <li>EBM-Abrechnung (GKV)</li>
+              <li>GOÄ-Abrechnung (PKV)</li>
+              <li>Statistiken & Berichte</li>
+              <li>Stammdatenverwaltung</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>⌨️ Unverzichtbare Shortcuts von Anfang an</h3>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span class="shortcut-key">F2</span> Patient suchen / neu anlegen</div>
+          <div class="shortcut-item"><span class="shortcut-key">F3</span> Kartei öffnen</div>
+          <div class="shortcut-item"><span class="shortcut-key">F5</span> Terminbuch öffnen</div>
+          <div class="shortcut-item"><span class="shortcut-key">F8</span> Abrechnung</div>
+          <div class="shortcut-item"><span class="shortcut-key">Strg+S</span> Speichern</div>
+          <div class="shortcut-item"><span class="shortcut-key">Esc</span> Fenster schließen</div>
+        </div>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Wichtig am ersten Tag</div>
+        Schließe kein Fenster mit dem roten X des Betriebssystems – nutze immer den Schließen-Button innerhalb von Medical Office oder Esc. Sonst können Datensätze ungespeichert verloren gehen.
+      </div>
+    `,
+    questions: [
+      { q:"Wie viele Hauptmodule hat Medical Office?", opts:["Zwei","Drei","Vier","Sechs"], correct:2, expl:"Medical Office gliedert sich in vier Hauptmodule: Kartei, Termine, Abrechnung und Verwaltung." },
+      { q:"Welche Taste öffnet die Patientensuche?", opts:["F1","F2","F3","F4"], correct:1, expl:"F2 öffnet die Patientensuche bzw. ermöglicht das Neuanlegen eines Patienten." },
+      { q:"Wie sollte man Fenster in Medical Office schließen?", opts:["Immer mit dem roten X des Betriebssystems","Mit dem internen Schließen-Button oder Esc","Mit Alt+F4","Per Rechtsklick im Navigationsbaum"], correct:1, expl:"Das rote X des Betriebssystems kann zu Datenverlust führen. Immer intern schließen." },
+      { q:"Was zeigt der Navigationsbaum auf der linken Seite?", opts:["Nur die Patientenliste","Die Modulstruktur und Untermenüs","Nur die Terminübersicht","Die Abrechnungshistorie"], correct:1, expl:"Der Navigationsbaum links zeigt die gesamte Modulstruktur mit allen Unterpunkten." },
+      { q:"Womit öffnet man die Kartei eines Patienten?", opts:["F2","F4","F3","F6"], correct:2, expl:"F3 öffnet direkt die Patientenkartei des aktuell gewählten Patienten." },
+      { q:"Was versteht man unter 'modularem Aufbau' in Medical Office?", opts:["Die Software läuft in Modulen auf verschiedenen Servern","Jeder Bereich ist ein eigenes Fenster das gleichzeitig offen sein kann","Module sind kostenpflichtige Add-ons","Jeder Nutzer hat ein eigenes Modul"], correct:1, expl:"Modularer Aufbau bedeutet: Kartei, Termine und Abrechnung sind eigene Fenster die parallel geöffnet sein können." },
+      { q:"Welche Funktion hat F5?", opts:["Patientensuche","Abrechnung öffnen","Terminbuch öffnen","Speichern"], correct:2, expl:"F5 öffnet das Terminbuch direkt aus jeder Ansicht heraus." },
+      { q:"Wo finden sich die Schnellzugriffe für häufige Aktionen?", opts:["Im Navigationsbaum","In der Symbolleiste","Nur im Hauptmenü","Im Statusbereich unten"], correct:1, expl:"Die Symbolleiste enthält konfigurierbare Schnellzugriffe für die häufigsten Aktionen." },
+      { q:"Was passiert beim Öffnen von Medical Office standardmäßig?", opts:["Direkt die Abrechnung","Der Anmeldebildschirm mit Benutzerauswahl","Ein leeres Fenster","Die Patientenliste des heutigen Tages"], correct:1, expl:"Medical Office startet mit dem Anmeldebildschirm zur Benutzerauthentifizierung." },
+      { q:"Wozu dient die Menüleiste ganz oben?", opts:["Nur zur Dekoration","Zugang zu allen Programmfunktionen gegliedert nach Kategorien","Ausschließlich für Administratoren","Nur für die Abrechnung"], correct:1, expl:"Die Menüleiste bietet Zugang zu sämtlichen Programmfunktionen, gegliedert nach Kategorien." }
+    ]
+  },
+  {
+    id:2, day:2, phase:1, title:"Patientenkartei – Grundlagen", tag:"Kartei", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>👤 Die Patientenkartei verstehen</h3>
+        <p>Die Patientenkartei ist das Herzstück von Medical Office. Hier laufen alle Informationen zu einem Patienten zusammen: Stammdaten, Diagnosen, Medikamente, Briefe, Befunde und die komplette Behandlungshistorie.</p>
+        <p>Jede Kartei gliedert sich in <strong>Karteireiter</strong>, die du mit einem Klick wechselst. Die wichtigsten sind: Allgemein, Diagnosen, Medikamente, Karteikarte (Verlauf) und Dokumente.</div>
+      </div>
+      <div class="content-section">
+        <h3>🔍 Patient suchen und aufrufen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>F2 drücken → Suchfeld öffnet sich</span></li>
+          <li><div class="step-num">2</div><span>Nachname eingeben (mind. 3 Buchstaben) oder Geburtsdatum im Format TT.MM.JJJJ</span></li>
+          <li><div class="step-num">3</div><span>Aus der Trefferliste den Patienten auswählen</span></li>
+          <li><div class="step-num">4</div><span>F3 oder Doppelklick → Kartei öffnet sich</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Suchtipp</div>
+        Du kannst auch nach Teilen des Namens suchen: "Mül" findet Müller, Mühlbauer, Müllermeier usw. Ebenso funktioniert die Suche nach der Versichertennummer oder dem Geburtsdatum.
+      </div>
+      <div class="content-section">
+        <h3>📋 Neuen Patienten anlegen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>F2 → "Neu anlegen" klicken (oder wenn kein Treffer: direkt Button "Neu")</span></li>
+          <li><div class="step-num">2</div><span>Pflichtfelder: Nachname, Vorname, Geburtsdatum, Versicherungsstatus (GKV/PKV/Selbstzahler)</span></li>
+          <li><div class="step-num">3</div><span>Versichertenkarte einlesen (Chipkartenleser) – füllt Stammdaten automatisch aus</span></li>
+          <li><div class="step-num">4</div><span>Strg+S zum Speichern</span></li>
+        </ol>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Doppelte Patienten vermeiden</div>
+        Immer erst gründlich suchen bevor du einen neuen Patienten anlegst. Doppelte Einträge führen zu gespaltenen Karteien und Abrechnungsproblemen. Im Zweifelsfall nach Geburtsdatum suchen.
+      </div>
+      <div class="content-section">
+        <h3>📝 Karteieintrag erstellen</h3>
+        <p>Ein Karteieintrag dokumentiert den Behandlungsvorgang. Er besteht aus Datum, Ziffer/Leistung, Diagnose und Freitext. Öffne die Karteikarte des Patienten und klicke auf "Neuer Eintrag" oder nutze die konfigurierte Taste.</p>
+      </div>
+    `,
+    questions: [
+      { q:"Welches Pflichtfeld ist beim Anlegen eines neuen Patienten NICHT zwingend erforderlich?", opts:["Nachname","Geburtsdatum","E-Mail-Adresse","Versicherungsstatus"], correct:2, expl:"E-Mail ist kein Pflichtfeld. Pflicht sind: Name, Geburtsdatum und Versicherungsstatus." },
+      { q:"Wie vermeidet man doppelte Patienteneinträge am sichersten?", opts:["Gar nicht möglich","Immer erst suchen, auch nach Geburtsdatum","Nur nach Namen suchen","Das System verhindert das automatisch"], correct:1, expl:"Vor dem Neuanlegen immer gründlich suchen – auch nach Geburtsdatum. Das System verhindert Duplikate NICHT automatisch." },
+      { q:"Was passiert beim Einlesen der Versichertenkarte?", opts:["Nur die Versichertennummer wird übertragen","Die Stammdaten werden automatisch ausgefüllt","Ein Brief wird automatisch erzeugt","Die Kartei wird gesperrt"], correct:1, expl:"Die Chipkarte füllt Stammdaten wie Name, Adresse, Versicherungsnummer und Versichertenstatus automatisch aus." },
+      { q:"Mit welcher Tastenkombination speichert man in Medical Office?", opts:["F9","Strg+S","Alt+S","F12"], correct:1, expl:"Strg+S ist der universelle Speicher-Shortcut in Medical Office." },
+      { q:"Was enthält die Karteikarte (Verlauf)?", opts:["Nur Laborwerte","Die komplette chronologische Behandlungshistorie","Nur Abrechnungsziffern","Nur Briefe und Befunde"], correct:1, expl:"Die Karteikarte zeigt den vollständigen Behandlungsverlauf chronologisch mit allen Einträgen." },
+      { q:"Wie öffnet man die Kartei eines bereits gefundenen Patienten?", opts:["F2 nochmals drücken","F3 oder Doppelklick auf den Patienten","Strg+O","F10"], correct:1, expl:"F3 oder ein Doppelklick auf den Patienten in der Trefferliste öffnet die Kartei." },
+      { q:"Nach was kann man in der Patientensuche NICHT direkt suchen?", opts:["Nachname","Geburtsdatum","Versichertennummer","Diagnose"], correct:3, expl:"Die Direktsuche funktioniert über Name, Geburtsdatum und Versichertennummer – nicht direkt nach Diagnosen." },
+      { q:"Was sind Karteireiter?", opts:["Gedruckte Register in der Papierakte","Tab-Bereiche innerhalb der digitalen Kartei","Externe Dokumente","Abrechnungsgruppen"], correct:1, expl:"Karteireiter sind die Tab-Bereiche (Allgemein, Diagnosen, Medikamente etc.) innerhalb der digitalen Patientenkartei." },
+      { q:"Was sollte ein Karteieintrag mindestens enthalten?", opts:["Nur Datum","Datum und Freitext","Datum, Leistung/Ziffer und ggf. Diagnose","Nur die Diagnose"], correct:2, expl:"Ein vollständiger Karteieintrag enthält Datum, die erbrachte Leistung/Ziffer und ggf. eine Diagnose." },
+      { q:"Warum sind doppelte Patienteneinträge problematisch?", opts:["Nur optisch störend","Gespaltene Karteien und Abrechnungsfehler","Verlangsamen den Server","Werden automatisch zusammengeführt"], correct:1, expl:"Doppelte Einträge führen zu gespaltenen Behandlungsverläufen und können die Abrechnung fehlerhaft machen." }
+    ]
+  },
+  {
+    id:3, day:3, phase:1, title:"Das Terminbuch meistern", tag:"Termine", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>📅 Das Terminbuch im Überblick</h3>
+        <p>Das Terminbuch in Medical Office ist deutlich mächtiger als es auf den ersten Blick wirkt. Es unterstützt mehrere Ressourcen (Ärzte, Behandlungsräume, Geräte) gleichzeitig und lässt sich komplett an die Praxisstruktur anpassen.</p>
+        <p>Im MVZ-Kontext besonders wichtig: Jeder Arzt und jede Ressource hat eine eigene <strong>Terminbuchspalte</strong>. Du kannst die Ansicht auf alle Spalten gleichzeitig oder auf eine einzelne Ressource fokussieren.</p>
+      </div>
+      <div class="content-section">
+        <h3>➕ Termin anlegen – Schritt für Schritt</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>F5 → Terminbuch öffnen</span></li>
+          <li><div class="step-num">2</div><span>Gewünschten Zeitslot anklicken (in der richtigen Ressourcenspalte)</span></li>
+          <li><div class="step-num">3</div><span>Patientennamen eingeben → aus Vorschlagsliste wählen</span></li>
+          <li><div class="step-num">4</div><span>Terminart wählen (z.B. Erstvorstellung, Kontrolle, Labor)</span></li>
+          <li><div class="step-num">5</div><span>Dauer anpassen falls nötig → Speichern</span></li>
+        </ol>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Terminansichten</div>
+          <ul>
+            <li>Tagesansicht (Standard)</li>
+            <li>Wochenansicht</li>
+            <li>Monatsübersicht</li>
+            <li>Ressourcenübersicht (alle Ärzte)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Terminstatus</div>
+          <ul>
+            <li>Geplant (grau)</li>
+            <li>Bestätigt (grün)</li>
+            <li>Patient erschienen (blau)</li>
+            <li>Abgesagt/Nicht erschienen (rot)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 MVZ-Tipp: Ressourcenplanung</div>
+        Im MVZ mit mehreren Ärzten empfiehlt sich die Ressourcenübersicht als Standardansicht. So siehst du auf einen Blick, wer noch Kapazität hat und kannst Patienten gezielt zuweisen.
+      </div>
+      <div class="content-section">
+        <h3>🔄 Termin verschieben und absagen</h3>
+        <p>Termine lassen sich per <strong>Drag & Drop</strong> verschieben – einfach halten und in einen neuen Slot ziehen. Für das Absagen: Rechtsklick auf den Termin → "Absagen" → Grund angeben. Der Grund wird in der Kartei dokumentiert.</p>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Terminarten konfigurieren</div>
+        Terminarten (inkl. Standarddauer und Farbe) werden einmalig in den Einstellungen konfiguriert. Falsche Terminarten führen zu falschen Zeitslot-Längen. Frag deinen Admin wenn Terminarten fehlen.
+      </div>
+    `,
+    questions: [
+      { q:"Wie öffnet man das Terminbuch?", opts:["F3","F4","F5","F6"], correct:2, expl:"F5 öffnet das Terminbuch aus jeder beliebigen Ansicht heraus." },
+      { q:"Was repräsentiert eine Terminbuchspalte im MVZ?", opts:["Einen Wochentag","Eine Ressource (Arzt, Raum, Gerät)","Eine Patientengruppe","Eine Abrechnungsart"], correct:1, expl:"Jede Spalte im Terminbuch repräsentiert eine Ressource – typischerweise einen Arzt oder Behandlungsraum." },
+      { q:"Wie verschiebt man einen Termin am schnellsten?", opts:["Löschen und neu anlegen","Über das Bearbeiten-Menü","Per Drag & Drop","Per Rechtsklick → Verschieben → Datum eingeben"], correct:2, expl:"Drag & Drop ist der schnellste Weg: Termin festhalten und in den neuen Zeitslot ziehen." },
+      { q:"Was passiert beim Absagen eines Termins mit Grund?", opts:["Nichts weiter","Der Grund wird in der Patientenkartei dokumentiert","Der Patient wird automatisch benachrichtigt","Der Termin wird sofort gelöscht"], correct:1, expl:"Die Absage inkl. Grund wird automatisch in der Patientenkartei dokumentiert." },
+      { q:"Welche Farbe hat ein bestätigter Termin?", opts:["Grau","Blau","Grün","Gelb"], correct:2, expl:"Bestätigte Termine werden grün dargestellt. Grau = geplant, Blau = erschienen, Rot = abgesagt." },
+      { q:"Welche Ansicht empfiehlt sich im MVZ mit mehreren Ärzten?", opts:["Monatsansicht","Tagesansicht einzeln pro Arzt","Ressourcenübersicht","Wochenansicht"], correct:2, expl:"Die Ressourcenübersicht zeigt alle Ärzte parallel und ermöglicht schnelle Kapazitätsplanung." },
+      { q:"Wo werden Terminarten (Dauer, Farbe) konfiguriert?", opts:["Direkt beim Anlegen jedes Termins","In den Programmeinstellungen durch den Admin","Im Terminbuch per Rechtsklick","In der Patientenkartei"], correct:1, expl:"Terminarten werden einmalig zentral in den Einstellungen konfiguriert." },
+      { q:"Was muss beim Anlegen eines Termins mindestens angegeben werden?", opts:["Nur das Datum","Patient und Zeitslot","Patient, Zeitslot und Diagnose","Zeitslot, Ressource, Patient und Terminart"], correct:3, expl:"Für einen vollständigen Termin braucht man: Zeitslot, Ressource (Arzt/Raum), Patient und Terminart." },
+      { q:"Welcher Terminstatus bedeutet dass der Patient im Wartezimmer ist?", opts:["Grün (Bestätigt)","Grau (Geplant)","Blau (Patient erschienen)","Gelb (In Behandlung)"], correct:2, expl:"Blau signalisiert 'Patient erschienen' – der Patient ist in der Praxis und wartet." },
+      { q:"Wie kann ein Patient im Terminbuch gefunden werden?", opts:["Nur über die Patientennummer","Über Name-Eingabe mit Autocomplete-Vorschlägen","Nur über F2-Suche vorher","Über Versichertennummer direkt im Terminfeld"], correct:1, expl:"Im Terminfeld kann direkt der Name eingegeben werden – Medical Office zeigt Vorschläge aus der Patientendatei." }
+    ]
+  },
+  {
+    id:4, day:4, phase:1, title:"Stammdaten & Patientenverwaltung", tag:"Verwaltung", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>🗄️ Stammdaten vollständig pflegen</h3>
+        <p>Vollständige und aktuelle Stammdaten sind die Grundlage für fehlerfreie Abrechnung und Kommunikation. Medical Office unterscheidet zwischen <strong>Basisdaten</strong> (Name, Geburtsdatum, Adresse), <strong>Versicherungsdaten</strong> und <strong>Kontaktdaten</strong>.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Pflichtfelder (Abrechnung)</div>
+          <ul>
+            <li>Nachname, Vorname</li>
+            <li>Geburtsdatum</li>
+            <li>Versichertennummer (GKV)</li>
+            <li>Versicherungsstatus & Krankenkasse</li>
+            <li>Versichertenart (Mitglied/Familien/Rentner)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Empfehlenswert</div>
+          <ul>
+            <li>Adresse (für Briefe/Rezepte)</li>
+            <li>Telefonnummer</li>
+            <li>Hausarzt (Überweisung)</li>
+            <li>Notfallkontakt</li>
+            <li>Bevorzugte Kontaktmethode</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Quartalsaktualisierung</div>
+        Zu Quartalsbeginn muss die Versichertenkarte neu eingelesen werden. Medical Office erkennt automatisch ob die Karte im aktuellen Quartal bereits eingelesen wurde und zeigt eine Hinweismeldung.
+      </div>
+      <div class="content-section">
+        <h3>🏥 Überweiser & Hausarzt hinterlegen</h3>
+        <p>Im MVZ ist die korrekte Hinterlegung des Überweisers entscheidend für die Abrechnung. Fachärzte rechnen meist auf Überweisungsschein ab. Der Überweiser wird in den Stammdaten oder direkt beim Schein-Einlesen erfasst.</p>
+      </div>
+      <div class="content-section">
+        <h3>📊 Patientengruppen & Kategorien</h3>
+        <p>Medical Office erlaubt das Zuweisen von Kategorien und Kennzeichnungen zu Patienten. Nützlich im MVZ z.B. für: VIP-Patienten, Studienteilnehmer, Patienten mit besonderen Kommunikationsbedürfnissen oder interne Arbeitsgruppen.</p>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Datenschutz bei Kategorien</div>
+        Alle Kategorisierungen sind Teil der Patientenakte und unterliegen dem Datenschutz. Keine diskriminierenden oder abwertenden Kennzeichnungen verwenden.
+      </div>
+    `,
+    questions: [
+      { q:"Wie oft muss die Versichertenkarte (GKV) mindestens eingelesen werden?", opts:["Bei jedem Besuch","Einmal pro Jahr","Einmal pro Quartal","Nur beim ersten Besuch"], correct:2, expl:"Die Versichertenkarte muss einmal pro Quartal eingelesen werden – Medical Office zeigt eine Warnung wenn das fehlt." },
+      { q:"Welches Feld ist für die GKV-Abrechnung zwingend notwendig?", opts:["Telefonnummer","E-Mail","Versichertennummer","Adresse"], correct:2, expl:"Ohne Versichertennummer ist die GKV-Abrechnung nicht möglich." },
+      { q:"Was ist die Versichertenart?", opts:["GKV oder PKV","Mitglied, Familienversicherter oder Rentner","Privat oder gesetzlich","Voll- oder Teilversichert"], correct:1, expl:"Die Versichertenart unterscheidet Mitglied (M), Familienversicherter (F) und Rentner (R) – relevant für Abrechnung." },
+      { q:"Warum ist der Überweiser im Facharztsetting wichtig?", opts:["Nur für die Statistik","Fachärzte rechnen meist auf Überweisungsschein ab","Für die Terminplanung","Für das Rezept"], correct:1, expl:"Fachärzte im MVZ rechnen häufig auf Überweisungsbasis ab – der Überweiser muss korrekt erfasst sein." },
+      { q:"Was erkennt Medical Office beim Quartalswechsel automatisch?", opts:["Geburtstage","Ob die Versichertenkarte neu eingelesen wurde","Abgelaufene Medikamente","Offene Rechnungen"], correct:1, expl:"Medical Office prüft automatisch ob die Karte im aktuellen Quartal bereits eingelesen wurde." },
+      { q:"Wozu dienen Patientenkategorien?", opts:["Für die Abrechnung zwingend nötig","Interne Kennzeichnung und Gruppierung von Patienten","Ersetzen die Diagnose","Nur für Statistiken der KV"], correct:1, expl:"Kategorien sind interne Kennzeichnungen – z.B. für Studienteilnehmer, besondere Bedürfnisse etc." },
+      { q:"Was sind Basisdaten?", opts:["Laborwerte","Name, Geburtsdatum, Adresse","Diagnosen und Medikamente","Abrechnungsziffern"], correct:1, expl:"Basisdaten sind die grundlegenden Personendaten: Name, Geburtsdatum und Adresse." },
+      { q:"Welche Angabe hilft bei Briefen und Rezepten am meisten?", opts:["Versichertennummer","Vollständige Adresse","Hausarztname","Geburtsdatum"], correct:1, expl:"Die vollständige Adresse wird für Briefe, Rezepte und Überweisungen automatisch übernommen." },
+      { q:"Was gilt für Patientenkategorien und Datenschutz?", opts:["Kategorien sind datenschutzfrei","Sie sind Teil der Akte und unterliegen dem Datenschutz","Nur Ärzte dürfen sie sehen","Sie werden nicht gespeichert"], correct:1, expl:"Alle Einträge in Medical Office inkl. Kategorien sind Teil der Patientenakte und datenschutzrechtlich geschützt." },
+      { q:"Wie werden Stammdaten beim Neuanlegen am effizientesten gefüllt?", opts:["Alles manuell eintippen","Versichertenkarte einlesen lassen","Aus dem Vorgängersystem kopieren","Vom Patienten selbst eingeben lassen"], correct:1, expl:"Das Einlesen der Versichertenkarte füllt die Stammdaten automatisch und fehlerfrei aus." }
+    ]
+  },
+  {
+    id:5, day:5, phase:1, title:"Diagnosen & ICD-10 in der Kartei", tag:"Diagnosen", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🔬 ICD-10 – Das Diagnosesystem</h3>
+        <p>Medical Office arbeitet mit dem ICD-10-GM (German Modification). Jede Diagnose bekommt einen Code, der für die Abrechnung, Krankschreibungen und Überweisungen entscheidend ist. Die aktuelle Version wird jährlich aktualisiert.</p>
+      </div>
+      <div class="content-section">
+        <h3>🔍 Diagnose eingeben und suchen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>In der Kartei "Diagnosen" Tab öffnen → "Neue Diagnose"</span></li>
+          <li><div class="step-num">2</div><span>ICD-Code direkt eingeben (z.B. J06.9) ODER Suchbegriff eingeben (z.B. "Husten")</span></li>
+          <li><div class="step-num">3</div><span>Aus der Trefferliste den passenden Code wählen</span></li>
+          <li><div class="step-num">4</div><span>Diagnosesicherheit angeben: G (gesichert), V (Verdacht), A (Ausschluss), Z (Zustand nach)</span></li>
+          <li><div class="step-num">5</div><span>Seite angeben bei paarigen Organen: L, R, B (beidseits)</span></li>
+        </ol>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Diagnosesicherheit</div>
+          <ul>
+            <li>G = Gesicherte Diagnose</li>
+            <li>V = Verdachtsdiagnose</li>
+            <li>A = Ausschlussdiagnose</li>
+            <li>Z = Zustand nach</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Diagnosetypen</div>
+          <ul>
+            <li>Dauerdiagnose (persistent)</li>
+            <li>Quartalsdiagnose</li>
+            <li>Episodendiagnose</li>
+            <li>Arbeitsunfähigkeitsdiagnose (AU)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Dauerdiagnosen</div>
+        Chronische Erkrankungen (Diabetes, Hypertonie etc.) als Dauerdiagnosen anlegen. Sie erscheinen dann automatisch in jedem Quartal und müssen nicht neu eingegeben werden – spart Zeit und verhindert Vergessen.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Diagnosesicherheit bei Abrechnung</div>
+        Für die Abrechnung zählen nur gesicherte Diagnosen (G). Verdachtsdiagnosen (V) werden auf Dokumenten entsprechend gekennzeichnet – sie können bei manchen Leistungen nicht abgerechnet werden.
+      </div>
+    `,
+    questions: [
+      { q:"Was bedeutet 'G' bei der Diagnosesicherheit?", opts:["Gefährlich","Gesicherte Diagnose","Geplante Diagnose","Grunderkrankung"], correct:1, expl:"G steht für 'Gesichert' – die Diagnose ist bestätigt. Nur gesicherte Diagnosen können vollständig abgerechnet werden." },
+      { q:"Welches Diagnosesystem verwendet Medical Office?", opts:["SNOMED CT","OPS","ICD-10-GM","DRG"], correct:2, expl:"Medical Office nutzt den ICD-10-GM (German Modification) – den deutschen Standard für Diagnosecodes." },
+      { q:"Was ist eine Dauerdiagnose?", opts:["Eine besonders schwere Erkrankung","Eine chronische Diagnose die automatisch in jedem Quartal erscheint","Eine Diagnose die dauerhaft abgerechnet wird","Eine ärztlich bestätigte Diagnose"], correct:1, expl:"Dauerdiagnosen (z.B. Diabetes) werden einmal angelegt und erscheinen dann automatisch in jedem Quartal." },
+      { q:"Was bedeutet 'Z' als Diagnosesicherheit?", opts:["Zustand nach (abgeschlossene Erkrankung/Operation)","Zufallsbefund","Zu dokumentieren","Zweitmeinung erforderlich"], correct:0, expl:"Z = Zustand nach – z.B. Z95.1 für Zustand nach Bypass-OP. Dokumentiert abgeschlossene relevante Ereignisse." },
+      { q:"Wann gibt man bei einer Diagnose 'L', 'R' oder 'B' an?", opts:["Bei Schmerzdiagnosen","Bei paarigen Organen zur Seitenangabe","Immer bei allen Diagnosen","Nur bei Frakturdiagnosen"], correct:1, expl:"Bei paarigen Organen (Knie, Schulter, Niere etc.) gibt man die Seite an: Links, Rechts oder Beidseits." },
+      { q:"Was ist eine Verdachtsdiagnose (V)?", opts:["Eine unwahrscheinliche Diagnose","Eine noch nicht bestätigte, vermutete Diagnose","Eine fehlerhafte Eingabe","Eine Diagnose vom Vorjahr"], correct:1, expl:"V = Verdacht auf – die Diagnose ist klinisch vermutet aber noch nicht gesichert (z.B. noch keine Laborergebnisse)." },
+      { q:"Wie kann man in der Diagnosesuche suchen?", opts:["Nur über ICD-Code","Nur über Freitext","Über ICD-Code ODER Freitext-Suchbegriff","Nur über Symptome"], correct:2, expl:"Medical Office erlaubt sowohl die direkte ICD-Code-Eingabe als auch eine Freitextsuche nach Diagnosebezeichnungen." },
+      { q:"Was ist eine AU-Diagnose?", opts:["Eine ambulante Diagnose","Die für die Arbeitsunfähigkeitsbescheinigung relevante Diagnose","Eine automatisch generierte Diagnose","Eine archivierte Diagnose"], correct:1, expl:"Die AU-Diagnose wird auf der Arbeitsunfähigkeitsbescheinigung (Krankschreibung) angegeben." },
+      { q:"Wann werden Dauerdiagnosen eingetragen?", opts:["Bei jedem Arztbesuch neu","Einmal – sie erscheinen dann automatisch in Folgebesuchen","Nur einmal pro Jahr","Bei der Erstvorstellung und danach nie wieder"], correct:1, expl:"Dauerdiagnosen werden einmalig angelegt und erscheinen dann automatisch in jedem Behandlungsquartal." },
+      { q:"Was bedeutet 'A' bei der Diagnosesicherheit?", opts:["Akute Diagnose","Ausschlussdiagnose","Ambulante Diagnose","Anamnestische Diagnose"], correct:1, expl:"A = Ausschluss – z.B. 'A' bei J45 bedeutet: Asthma wurde ausgeschlossen." }
+    ]
+  },
+  {
+    id:6, day:6, phase:1, title:"Medikamente & Rezepte", tag:"Rezepte", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>💊 Medikamentenverwaltung</h3>
+        <p>Medical Office enthält eine integrierte Medikamentendatenbank (basierend auf MMI Pharmindex oder vergleichbar), die automatisch aktualisiert wird. Jedes Medikament lässt sich über den Handelsnamen, den Wirkstoff oder die PZN (Pharmazentralnummer) suchen.</p>
+      </div>
+      <div class="content-section">
+        <h3>📋 Medikament zur Dauermedikation hinzufügen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Kartei → Tab "Medikamente" → "Neu"</span></li>
+          <li><div class="step-num">2</div><span>Handelsnamen oder Wirkstoff eingeben → aus Liste wählen</span></li>
+          <li><div class="step-num">3</div><span>Dosierung eingeben (morgens/mittags/abends/nachts)</span></li>
+          <li><div class="step-num">4</div><span>Typ wählen: Dauermedikation, Bedarfsmedikation, Einmalig</span></li>
+          <li><div class="step-num">5</div><span>Speichern – erscheint nun in der Medikamentenliste</span></li>
+        </ol>
+      </div>
+      <div class="content-section">
+        <h3>🖨️ Rezept ausstellen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Aus der Medikamentenliste das gewünschte Medikament auswählen</span></li>
+          <li><div class="step-num">2</div><span>Rechtsklick → "Rezept erstellen" oder Rezept-Button in der Symbolleiste</span></li>
+          <li><div class="step-num">3</div><span>Rezepttyp wählen: Kassenrezept (Muster 16), Privatrezept, BTM-Rezept</span></li>
+          <li><div class="step-num">4</div><span>Menge und Dosierungsanweisung prüfen/anpassen</span></li>
+          <li><div class="step-num">5</div><span>Drucken oder als eRezept digital übermitteln</span></li>
+        </ol>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Rezepttypen</div>
+          <ul>
+            <li>Muster 16 (Kassenrezept GKV)</li>
+            <li>Privatrezept (PKV/Selbstzahler)</li>
+            <li>BTM-Rezept (Betäubungsmittel)</li>
+            <li>T-Rezept (Thalidomid etc.)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">eRezept</div>
+          <ul>
+            <li>Digitale Übermittlung via TI</li>
+            <li>QR-Code für Patient</li>
+            <li>Kein Papier nötig</li>
+            <li>Direkteinlösung in Apotheke</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Interaktionsprüfung</div>
+        Medical Office prüft automatisch Wechselwirkungen zwischen Medikamenten der Dauermedikation. Bei potenziellen Interaktionen erscheint ein farbiger Warnhinweis – immer lesen und dokumentieren.
+      </div>
+    `,
+    questions: [
+      { q:"Wie kann man in der Medikamentendatenbank suchen?", opts:["Nur über PZN","Nur über Handelsnamen","Über Handelsname, Wirkstoff oder PZN","Nur über Diagnose"], correct:2, expl:"Die Suche funktioniert über alle drei Wege: Handelsnamen, Wirkstoff und PZN (Pharmazentralnummer)." },
+      { q:"Was ist Muster 16?", opts:["Ein Privatrezept","Das Standard-GKV-Kassenrezept","Ein BTM-Rezept","Ein Überweisungsformular"], correct:1, expl:"Muster 16 ist das Standard-Kassenrezept für GKV-Patienten." },
+      { q:"Was prüft Medical Office automatisch bei Dauermedikation?", opts:["Ablaufdaten der Medikamente","Wechselwirkungen zwischen Medikamenten","Krankenkassenstatus","Abrechnungsfähigkeit"], correct:1, expl:"Medical Office prüft automatisch Interaktionen und zeigt farbige Warnhinweise bei potenziellen Wechselwirkungen." },
+      { q:"Was ist ein eRezept?", opts:["Ein Rezept per E-Mail","Digitale Rezeptübermittlung via Telematikinfrastruktur","Ein elektronisch geprüftes Papierrezept","Ein Rezept für Online-Apotheken"], correct:1, expl:"Das eRezept wird digital über die Telematikinfrastruktur (TI) übermittelt – kein Papier, direkte Einlösung in der Apotheke." },
+      { q:"Wann wird ein BTM-Rezept verwendet?", opts:["Bei teueren Medikamenten","Bei Betäubungsmitteln (Opioide, etc.)","Bei Privatpatienten","Bei Kindern unter 12"], correct:1, expl:"Das BTM-Rezept ist vorgeschrieben für Betäubungsmittel wie Opioide (Morphin, Fentanyl etc.)." },
+      { q:"Was ist Dauermedikation?", opts:["Medikamente die täglich eingenommen werden müssen","Dauerhaft in der Kartei hinterlegte Langzeitmedikation","Medikamente für chronische Schmerzen","Nur verschreibungspflichtige Medikamente"], correct:1, expl:"Dauermedikation sind dauerhaft hinterlegte Medikamente – erscheinen automatisch bei jedem Besuch in der Kartei." },
+      { q:"Was erscheint bei einer potenziellen Medikamenteninteraktion?", opts:["Nichts – der Arzt muss selbst prüfen","Ein farbiger Warnhinweis","Automatische Sperrung des Rezepts","Eine E-Mail an den Apotheker"], correct:1, expl:"Medical Office zeigt einen farbigen Warnhinweis der immer gelesen und dokumentiert werden sollte." },
+      { q:"Welcher Dosierungsrhythmus wird in Medical Office standardmäßig verwendet?", opts:["Morgens/Abends","Morgens/Mittags/Abends/Nachts","Nur Tagesdosis","1-0-0 Schema"], correct:1, expl:"Das Standard-Schema ist Morgens/Mittags/Abends/Nachts – entspricht dem klassischen 1-0-1-0 System." },
+      { q:"Wie wird ein Rezept für ein Dauermedikament erstellt?", opts:["Immer neu suchen und eingeben","Über Rechtsklick auf das Medikament in der Dauermedikationsliste","Nur über die Abrechnungsmaske","Direkt aus der Diagnose heraus"], correct:1, expl:"Rechtsklick auf das Medikament in der Liste → 'Rezept erstellen' ist der schnellste Weg." },
+      { q:"Was ist der Vorteil des eRezepts gegenüber Papierrezept?", opts:["Billiger für die Praxis","Kein Papier, direkte digitale Übermittlung, QR-Code für Patient","Schnellere Abrechnung","Keine Unterschrift nötig"], correct:1, expl:"eRezepte sind papierfrei, werden digital übermittelt und können direkt in der Apotheke über den QR-Code eingelöst werden." }
+    ]
+  },
+  {
+    id:7, day:7, phase:1, title:"Briefe & Dokumentenmanagement", tag:"Dokumentation", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>📝 Briefe in Medical Office</h3>
+        <p>Medical Office hat eine integrierte Textverarbeitung für Arztbriefe, Überweisungen, Bescheinigungen und andere Dokumente. Vorlagen erleichtern die tägliche Arbeit enorm – einmal erstellt, immer wieder verwendbar.</p>
+      </div>
+      <div class="content-section">
+        <h3>✉️ Brief erstellen – Workflow</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Patient aufrufen → Tab "Dokumente" oder direkt über Menü "Brief neu"</span></li>
+          <li><div class="step-num">2</div><span>Vorlage auswählen (z.B. "Arztbrief Facharzt" oder "Einweisung")</span></li>
+          <li><div class="step-num">3</div><span>Stammdaten und Diagnosen werden automatisch eingefügt</span></li>
+          <li><div class="step-num">4</div><span>Freitext ergänzen, Befunde einfügen</span></li>
+          <li><div class="step-num">5</div><span>Drucken, als PDF speichern oder digital versenden (KIM)</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Variablen in Vorlagen</div>
+        Vorlagen können Variablen enthalten die automatisch befüllt werden: {Patientenname}, {Geburtsdatum}, {Diagnose}, {Datum}, {Arztname} usw. Beim Erstellen einer Vorlage diese Platzhalter nutzen – spart enorm Zeit.
+      </div>
+      <div class="content-section">
+        <h3>📂 Dokumente verwalten</h3>
+        <p>Alle erzeugten Dokumente werden automatisch in der Patientenkartei unter "Dokumente" abgelegt und archiviert. Externe Dokumente (eingescannte Befunde, E-Mails) können ebenfalls importiert und zugeordnet werden.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Interne Dokumente</div>
+          <ul>
+            <li>In Medical Office erstellte Briefe</li>
+            <li>Automatisch archiviert</li>
+            <li>Versionierung möglich</li>
+            <li>Direkt aus Kartei aufrufbar</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Externe Dokumente</div>
+          <ul>
+            <li>Eingescannte Befunde</li>
+            <li>KIM-Nachrichten</li>
+            <li>Labor-PDFs</li>
+            <li>Fremdbefunde (Import)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ KIM – Kommunikation im Gesundheitswesen</div>
+        KIM (Kommunikation im Medizinwesen) ist der sichere digitale Kommunikationsweg zwischen Praxen, Krankenhäusern und Apotheken. Arztbriefe sollten bevorzugt über KIM versendet werden – ist sicherer als Fax.
+      </div>
+    `,
+    questions: [
+      { q:"Was sind Vorlagen in Medical Office?", opts:["Fertige Arztbriefe die nicht verändert werden können","Wiederverwendbare Dokumentstrukturen mit automatisch befüllten Variablen","Externe Textdateien","Nur für Überweisungen"], correct:1, expl:"Vorlagen sind Dokumentstrukturen mit Variablen wie {Patientenname} die beim Erstellen automatisch befüllt werden." },
+      { q:"Was ist KIM?", opts:["Ein Abrechnungssystem","Sicherer digitaler Kommunikationsweg im Gesundheitswesen","Ein Laborprogramm","Abkürzung für Karteimanagementsystem"], correct:1, expl:"KIM (Kommunikation im Medizinwesen) ist der sichere TI-basierte Kommunikationsweg zwischen Praxen und Krankenhäusern." },
+      { q:"Wo werden erstellte Briefe automatisch abgelegt?", opts:["Auf dem Desktop","Im Ordner Dokumente des Computers","In der Patientenkartei unter 'Dokumente'","In einem zentralen Serverordner"], correct:2, expl:"Alle in Medical Office erstellten Briefe werden automatisch in der Patientenkartei unter 'Dokumente' archiviert." },
+      { q:"Welche Daten werden beim Erstellen eines Briefes aus einer Vorlage automatisch eingefügt?", opts:["Nur der Patientenname","Stammdaten, Diagnosen und Arztname (je nach Vorlage)","Alle Karteieintragen der letzten 5 Jahre","Nur das Datum"], correct:1, expl:"Je nach Vorlage werden Stammdaten, aktuelle Diagnosen, Datum, Arztname u.v.m. automatisch eingefügt." },
+      { q:"Was ist ein Vorteil von KIM gegenüber Fax?", opts:["Schneller","Sicherer und DSGVO-konform","Günstiger","Einfacher zu bedienen"], correct:1, expl:"KIM-Übertragungen sind Ende-zu-Ende verschlüsselt und DSGVO-konform – Fax gilt als nicht mehr sicher genug." },
+      { q:"Wie können externe Befunde (z.B. Krankenhausarztbriefe) in die Kartei?", opts:["Gar nicht möglich","Einscannen und als externes Dokument importieren/zuordnen","Nur per KIM","Müssen abgetippt werden"], correct:1, expl:"Externe Dokumente können gescannt und als externe Dokumente der Patientenkartei zugeordnet werden." },
+      { q:"Was sollte man beim Erstellen eigener Vorlagen nutzen?", opts:["Immer Freitext ohne Platzhalter","Variablen/Platzhalter für automatische Datenbefüllung","Nur vorhandene Standardvorlagen","Externe Textprogramme"], correct:1, expl:"Variablen wie {Patientenname} oder {Datum} in Vorlagen sorgen für automatische Befüllung und sparen Zeit." },
+      { q:"Was ist eine Einweisung in Medical Office?", opts:["Ein Rezept für Krankenhausmedikamente","Ein Dokument zur stationären Krankenhausaufnahme","Ein Überweisungsschein für Fachärzte","Eine Arbeitsunfähigkeitsbescheinigung"], correct:1, expl:"Eine Einweisung ist das Dokument für die stationäre Aufnahme – separat vom Überweisungsschein für Fachärzte." },
+      { q:"Kann man in Medical Office erstellte Briefe als PDF speichern?", opts:["Nein, nur drucken","Ja, direkt aus Medical Office heraus","Nur über externe Programme","Nur im Premium-Paket"], correct:1, expl:"Briefe können direkt aus Medical Office als PDF gespeichert werden." },
+      { q:"Wozu dient die Versionierung von Dokumenten?", opts:["Für die Abrechnung","Um verschiedene Bearbeitungsstände eines Dokuments nachvollziehen zu können","Für Datenschutzzwecke","Automatische Übersetzung"], correct:1, expl:"Versionierung ermöglicht es, ältere Bearbeitungsstände eines Dokuments nachzuvollziehen – wichtig für die Dokumentationspflicht." }
+    ]
+  },
+  {
+    id:8, day:8, phase:1, title:"Laborwerte & Befunde", tag:"Labor", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🔬 Laborintegration in Medical Office</h3>
+        <p>Medical Office kann Laborbefunde direkt von angeschlossenen Laborgeräten oder externen Labors empfangen. Die Werte werden automatisch der richtigen Patientenkartei zugeordnet und mit Referenzbereichen verglichen.</p>
+      </div>
+      <div class="content-section">
+        <h3>📊 Laborwerte eingeben und empfangen</h3>
+        <div class="two-col">
+          <div class="col-card">
+            <div class="cc-title">Automatischer Empfang</div>
+            <ul>
+              <li>LDT-Datei vom Eigenlabor</li>
+              <li>HL7-Schnittstelle</li>
+              <li>Laborportal-Import</li>
+              <li>Direktübertragung via TI</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <div class="cc-title">Manuelle Eingabe</div>
+            <ul>
+              <li>Kartei → Labor → Neuer Befund</li>
+              <li>Parameter einzeln eingeben</li>
+              <li>Externe Befunde scannen</li>
+              <li>Sonderbefunde freitext</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Referenzbereiche & Ampelsystem</div>
+        Pathologische Werte werden farbig markiert: Rot = kritisch außerhalb des Normbereichs, Gelb = grenzwertig, Grün = im Normbereich. Medical Office vergleicht automatisch mit hinterlegten Referenzbereichen.
+      </div>
+      <div class="content-section">
+        <h3>📈 Verlaufsansicht</h3>
+        <p>Ein großer Vorteil digitaler Laborverwaltung: Medical Office kann Laborwerte als <strong>Verlaufsgraphik</strong> darstellen. Für chronische Patienten (HbA1c-Verlauf, PSA-Entwicklung etc.) ist das extrem hilfreich für Arzt und Patient.</p>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Befundfreigabe</div>
+        Eingegangene Laborbefunde müssen vom Arzt gesehen und freigegeben werden. Ungelesene Befunde werden im System markiert und erscheinen in der Aufgabenliste. Nie Befunde ungelesen lassen – Haftungsrisiko.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist LDT?", opts:["Labor-Diagnose-Tabelle","Labor-Daten-Träger (Austauschformat für Labordaten)","Labordokumentation Typ A","Labor-Direktübertragung"], correct:1, expl:"LDT (Labor-Daten-Träger) ist das Standardformat für die Übertragung von Labordaten zwischen Labor und Praxissoftware." },
+      { q:"Was bedeutet ein roter Laborwert in Medical Office?", opts:["Manuell eingegeben","Kritisch außerhalb des Normbereichs","Noch nicht freigegeben","Wiederholungsmessung notwendig"], correct:1, expl:"Rot markierte Werte sind kritisch pathologisch – außerhalb des Normbereichs in einem klinisch relevanten Ausmaß." },
+      { q:"Was muss mit eingehenden Laborbefunden zwingend gemacht werden?", opts:["Nichts, sie werden automatisch verarbeitet","Vom Arzt gesehen und freigegeben werden","In die Abrechnung übertragen werden","Immer ausgedruckt werden"], correct:1, expl:"Laborbefunde müssen vom Arzt gesehen und freigegeben werden – ungelesene Befunde sind ein Haftungsrisiko." },
+      { q:"Was zeigt die Verlaufsansicht von Laborwerten?", opts:["Nur den letzten Wert","Grafische Entwicklung eines Parameters über die Zeit","Vergleich mit anderen Patienten","Die Abrechnungsrelevanz"], correct:1, expl:"Die Verlaufsansicht zeigt die zeitliche Entwicklung eines Wertes als Graphik – ideal für chronische Erkrankungen." },
+      { q:"Was ist HL7?", opts:["Eine Laborsubstanz","Ein standardisiertes Datenformat für medizinische Informationen","Ein Abrechnungssystem","Ein Medikamentencode"], correct:1, expl:"HL7 ist ein internationaler Standard für den Austausch medizinischer Daten zwischen verschiedenen Systemen." },
+      { q:"Wo erscheinen ungelesene Laborbefunde?", opts:["Nirgends – müssen manuell gesucht werden","In der Aufgabenliste und werden markiert","Nur in der Patientenkartei","Per E-Mail an den Arzt"], correct:1, expl:"Ungelesene Befunde erscheinen markiert in der Aufgabenliste – so gehen keine Befunde verloren." },
+      { q:"Was bedeutet ein gelber Laborwert?", opts:["Manuell eingetragen","Grenzwertiger Befund (nicht kritisch, aber auffällig)","Zu alter Wert","Noch nicht gespeichert"], correct:1, expl:"Gelb = grenzwertig – der Wert liegt außerhalb des Normbereichs, aber noch nicht im kritischen Bereich." },
+      { q:"Wofür ist die Verlaufsgraphik bei HbA1c besonders nützlich?", opts:["Für die Abrechnung","Zur Kontrolle des Langzeitblutzuckerverlaufs bei Diabetikern","Für die Medikamentenverschreibung","Für die Überweisung"], correct:1, expl:"Der HbA1c-Verlauf zeigt die Blutzuckereinstellung über Monate – entscheidend für das Diabetes-Management." },
+      { q:"Wie werden externe Laborergebnisse (z.B. vom Speziallabor) am häufigsten importiert?", opts:["Nur manuell abtippen","Via LDT-Datei, Laborportal-Import oder HL7-Schnittstelle","Per Fax","Über KIM ausschließlich"], correct:1, expl:"Externe Labors liefern Ergebnisse meist als LDT-Datei oder über Portalimport – das wird dann automatisch zugeordnet." },
+      { q:"Was passiert bei automatischem Laborempfang mit der Patientenzuordnung?", opts:["Muss immer manuell zugeordnet werden","Wird automatisch anhand von Patientendaten zugeordnet","Wird nach Datum sortiert","Kommt in eine allgemeine Eingangsmappe"], correct:1, expl:"Medical Office ordnet eingehende Labordaten anhand der Patientenidentifikationsdaten automatisch der richtigen Kartei zu." }
+    ]
+  },
+  {
+    id:9, day:9, phase:1, title:"Aufgaben, Wiedervorlagen & Kommunikation", tag:"Workflow", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>📋 Aufgabensystem in Medical Office</h3>
+        <p>Das integrierte Aufgabensystem ist besonders im MVZ-Betrieb mit mehreren Ärzten und MFAs unverzichtbar. Aufgaben können erstellt, zugewiesen, priorisiert und mit Fristen versehen werden.</p>
+      </div>
+      <div class="content-section">
+        <h3>🔁 Wiedervorlagen effektiv nutzen</h3>
+        <p>Eine Wiedervorlage ist eine termingebundene Erinnerung an einen Patienten – z.B. "In 4 Wochen Laborwerte kontrollieren" oder "Patient hat nicht zurückgerufen". Sie erscheint automatisch am festgelegten Datum in der Aufgabenliste.</p>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>In der Kartei → "Wiedervorlage" → Datum wählen</span></li>
+          <li><div class="step-num">2</div><span>Grund/Notiz eingeben (z.B. "HbA1c Kontrolle")</span></li>
+          <li><div class="step-num">3</div><span>Zuständige Person/Ressource zuweisen</span></li>
+          <li><div class="step-num">4</div><span>Priorität setzen → Speichern</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 MVZ-Tipp: Aufgaben delegieren</div>
+        Im MVZ können Aufgaben an einzelne Ärzte, MFAs oder Teams delegiert werden. Die zugewiesene Person sieht die Aufgabe in ihrer persönlichen Aufgabenliste. Nutze das für klare Zuständigkeiten.
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Prioritätsstufen</div>
+          <ul>
+            <li>🔴 Dringend (sofort)</li>
+            <li>🟡 Normal (heute)</li>
+            <li>🟢 Niedrig (bald)</li>
+            <li>⚪ Info (kein Handlungsbedarf)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Typische Aufgabentypen</div>
+          <ul>
+            <li>Rückruf beim Patienten</li>
+            <li>Befund besprechen</li>
+            <li>Rezept erneuern</li>
+            <li>Laborkontrolle anordnen</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Aufgaben täglich abarbeiten</div>
+        Offene Aufgaben häufen sich schnell an. Empfehlung: Aufgabenliste morgens und abends prüfen. Erledigte Aufgaben sofort schließen – das hält den Überblick und verhindert Versäumnisse.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist eine Wiedervorlage?", opts:["Ein wiederverwendbarer Brief","Termingebundene Erinnerung an eine Patientenaufgabe","Ein Duplikat der Kartei","Ein Rezept-Folgeauftrag"], correct:1, expl:"Eine Wiedervorlage ist eine Erinnerung mit Datum – erscheint automatisch in der Aufgabenliste wenn das Datum erreicht ist." },
+      { q:"Wann erscheint eine Wiedervorlage in der Aufgabenliste?", opts:["Sofort nach Erstellung","Am festgelegten Wiedervorlagedatum","Immer bei Öffnen der Kartei","Nach einer Woche automatisch"], correct:1, expl:"Die Wiedervorlage erscheint genau an dem Datum, das beim Anlegen festgelegt wurde." },
+      { q:"Was ermöglicht die Aufgabendelegation im MVZ?", opts:["Automatische Abrechnung","Klare Zuständigkeiten – Aufgaben erscheinen in der persönlichen Liste der zugewiesenen Person","Externe Kommunikation","Automatische Befundauswertung"], correct:1, expl:"Delegierte Aufgaben erscheinen in der persönlichen Aufgabenliste der zugewiesenen Person – ideal für klare Verantwortlichkeiten." },
+      { q:"Was ist der empfohlene Umgang mit der Aufgabenliste?", opts:["Einmal pro Woche prüfen","Morgens und abends prüfen, erledigte sofort schließen","Nur bei Bedarf","Automatisch vom System verwalten lassen"], correct:1, expl:"Regelmäßiges Prüfen morgens und abends verhindert Stau und Versäumnisse – erledigte Aufgaben sofort schließen." },
+      { q:"Welche Priorität wird für sofort zu erledigende Aufgaben verwendet?", opts:["Grün","Gelb","Rot (Dringend)","Weiß"], correct:2, expl:"Rote Aufgaben sind dringend und sollten sofort bearbeitet werden." },
+      { q:"Welche Angabe ist bei einer Wiedervorlage besonders wichtig?", opts:["Nur das Datum","Datum UND Grund/Notiz (z.B. 'HbA1c Kontrolle')","Nur der Patientenname","Nur die zuständige Person"], correct:1, expl:"Datum und Notiz sind beide wichtig: Das Datum bestimmt wann, die Notiz erklärt warum die Aufgabe erscheint." },
+      { q:"Was passiert wenn man eine erledigte Aufgabe nicht schließt?", opts:["Sie verschwindet automatisch nach 7 Tagen","Sie bleibt offen und verstopft die Aufgabenliste","Sie wird archiviert","Sie wandert in die Kartei"], correct:1, expl:"Offene Aufgaben bleiben bis zum manuellen Schließen in der Liste – zu viele offene Aufgaben verhindern den Überblick." },
+      { q:"Für was nutzt man typischerweise Wiedervorlagen?", opts:["Für die Abrechnung","Für Laborkontrolle, Rückrufe, Rezepterneuerungen etc.","Für die Terminplanung","Für Briefe"], correct:1, expl:"Wiedervorlagen sind ideal für Folgekontrollen, ausstehende Rückrufe und alle zeitkritischen Patientenaufgaben." },
+      { q:"Können Aufgaben mehreren Personen gleichzeitig zugewiesen werden?", opts:["Nein, immer nur eine Person","Ja, Teams oder mehrere Personen können zugewiesen werden","Nur dem behandelnden Arzt","Nur der MFA"], correct:1, expl:"Aufgaben können Teams oder mehreren Personen zugewiesen werden – flexibel je nach Praxisorganisation." },
+      { q:"Was zeigt die persönliche Aufgabenliste?", opts:["Alle Aufgaben der gesamten Praxis","Nur mir zugewiesene und von mir erstellte offene Aufgaben","Nur Wiedervorlagen","Nur Laborbefunde"], correct:1, expl:"Die persönliche Aufgabenliste filtert auf die eigenen relevanten Aufgaben – übersichtlich und personalisiert." }
+    ]
+  },
+  {
+    id:10, day:10, phase:1, title:"Phase 1 Review – Basics gefestigt", tag:"Review", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🎯 Was du bisher gelernt hast</h3>
+        <p>Herzlichen Glückwunsch – du hast die erste Phase abgeschlossen! Lass uns die wichtigsten Konzepte nochmal zusammenfassen und festigen.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">✅ Phase 1 Kernkompetenzen</div>
+        Oberfläche & Navigation · Patientenkartei anlegen & pflegen · Terminbuch bedienen · Stammdaten verwalten · Diagnosen (ICD-10) eingeben · Rezepte ausstellen · Briefe erstellen · Labor empfangen & freigeben · Aufgaben & Wiedervorlagen nutzen
+      </div>
+      <div class="content-section">
+        <h3>⌨️ Die wichtigsten Shortcuts auf einen Blick</h3>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span class="shortcut-key">F2</span> Patientensuche</div>
+          <div class="shortcut-item"><span class="shortcut-key">F3</span> Kartei öffnen</div>
+          <div class="shortcut-item"><span class="shortcut-key">F5</span> Terminbuch</div>
+          <div class="shortcut-item"><span class="shortcut-key">F8</span> Abrechnung</div>
+          <div class="shortcut-item"><span class="shortcut-key">Strg+S</span> Speichern</div>
+          <div class="shortcut-item"><span class="shortcut-key">Esc</span> Schließen</div>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>🔑 Die 5 goldenen Regeln für den Alltag</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span><strong>Immer erst suchen</strong> bevor du einen neuen Patienten anlegst</span></li>
+          <li><div class="step-num">2</div><span><strong>Karte einlesen</strong> zu Quartalsbeginn nicht vergessen</span></li>
+          <li><div class="step-num">3</div><span><strong>Laborbefunde freigeben</strong> – nie ungelesen lassen</span></li>
+          <li><div class="step-num">4</div><span><strong>Intern schließen</strong> – nie mit dem roten Betriebssystem-X</span></li>
+          <li><div class="step-num">5</div><span><strong>Aufgabenliste täglich</strong> morgens und abends prüfen</span></li>
+        </ol>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">🚀 Was kommt in Phase 2?</div>
+        Ab Tag 11 geht es in die Tiefe: EBM-Abrechnung Schritt für Schritt, GOÄ für Privatpatienten, Überweisungsmanagement, Arbeitszeugnisse & AU, und die ersten Schritte in der Praxisautomatisierung.
+      </div>
+    `,
+    questions: [
+      { q:"Welcher Shortcut öffnet das Terminbuch?", opts:["F2","F3","F4","F5"], correct:3, expl:"F5 öffnet das Terminbuch direkt aus jeder Ansicht." },
+      { q:"Wie oft muss die GKV-Versichertenkarte eingelesen werden?", opts:["Bei jedem Besuch","Einmal pro Quartal","Einmal pro Jahr","Nur beim Erstbesuch"], correct:1, expl:"Die Versichertenkarte muss einmal pro Quartal eingelesen werden." },
+      { q:"Was passiert wenn man Laborbefunde ungelesen lässt?", opts:["Nichts, sie werden archiviert","Haftungsrisiko – Befunde müssen freigegeben werden","Sie werden gelöscht","Sie gehen an die KV"], correct:1, expl:"Ungelesene Laborbefunde sind ein Haftungsrisiko. Alle eingehenden Befunde müssen gesehen und freigegeben werden." },
+      { q:"Was bedeutet ICD-10-GM?", opts:["International Classification of Diseases, 10. Revision, German Modification","Internes Codierungssystem Deutschland","International Coding Directory","Integriertes Codierungsdiagnosesystem"], correct:0, expl:"ICD-10-GM steht für International Classification of Diseases, 10. Revision, German Modification – der deutsche Diagnosestandard." },
+      { q:"Was ist der sicherste Weg medizinische Briefe zwischen Praxen zu versenden?", opts:["Fax","Post","KIM (Kommunikation im Medizinwesen)","E-Mail"], correct:2, expl:"KIM ist der sichere, verschlüsselte Standard für die Kommunikation im Gesundheitswesen – sicherer als Fax oder E-Mail." },
+      { q:"Was sollte man IMMER tun bevor man einen neuen Patienten anlegt?", opts:["Den Arzt fragen","Gründlich nach dem Patienten suchen","Das Formular ausdrucken","Die Kasse anrufen"], correct:1, expl:"Immer erst suchen (auch nach Geburtsdatum) um Doppeleinträge mit gespaltenen Karteien zu vermeiden." },
+      { q:"Was sind Dauerdiagnosen?", opts:["Besonders schwere Diagnosen","Chronische Diagnosen die automatisch in jedem Quartal erscheinen","Diagnosen die dauerhaft abgerechnet werden","Diagnosen die nie geändert werden dürfen"], correct:1, expl:"Dauerdiagnosen werden einmal angelegt und erscheinen dann automatisch in jedem Behandlungsquartal." },
+      { q:"Was ist der Unterschied zwischen Wiedervorlage und Aufgabe?", opts:["Kein Unterschied","Wiedervorlage ist termingebunden, Aufgabe ist sofort fällig","Aufgaben können delegiert werden, Wiedervorlagen nicht","Wiedervorlagen sind nur für MFAs"], correct:1, expl:"Wiedervorlagen sind termingebunden und erscheinen automatisch am Zieldatum. Aufgaben können sofort oder mit Frist sein." },
+      { q:"Welche Diagnosesicherheit wird für die Abrechnung benötigt?", opts:["V (Verdacht)","A (Ausschluss)","G (Gesichert)","Z (Zustand nach)"], correct:2, expl:"Für die Abrechnung zählen nur gesicherte Diagnosen (G)." },
+      { q:"Was ist das eRezept?", opts:["Ein Rezept per E-Mail","Digitale Rezeptübermittlung via Telematikinfrastruktur ohne Papier","Ein elektronisch geprüftes Kassenrezept","Ein Rezept für Online-Apotheken"], correct:1, expl:"Das eRezept ist die digitale, papierlose Lösung für Rezepte – übermittelt via TI und als QR-Code einlösbar." }
+    ]
+  },
+
+  // PHASE 2 – FORTGESCHRITTEN
+  {
+    id:11, day:11, phase:2, title:"EBM-Abrechnung – Grundlagen", tag:"Abrechnung", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>💶 Was ist der EBM?</h3>
+        <p>Der Einheitliche Bewertungsmaßstab (EBM) regelt, welche ärztlichen Leistungen für GKV-Patienten abgerechnet werden können und wie viel Punkte (und damit Geld) sie wert sind. Medical Office hat den aktuellen EBM vollständig integriert.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">EBM-Grundbegriffe</div>
+          <ul>
+            <li>GOP = Gebührenordnungsposition</li>
+            <li>Punkte × Punktwert = Honorar</li>
+            <li>Pauschalen (z.B. Hausärztliche VP)</li>
+            <li>Zuschläge und Komplexleistungen</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Abrechnungsarten GKV</div>
+          <ul>
+            <li>Hausärztliche Versorgung</li>
+            <li>Fachärztliche Versorgung</li>
+            <li>Spezialärztliche Versorgung (§116b)</li>
+            <li>Sonderleistungen (IGeL-ähnlich)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>📝 Leistung abrechnen – Workflow</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Patient aufrufen → Schein des aktuellen Quartals öffnen</span></li>
+          <li><div class="step-num">2</div><span>EBM-Ziffer eingeben oder aus Favoriten wählen</span></li>
+          <li><div class="step-num">3</div><span>Medical Office prüft automatisch: Abrechenbar? Ausschlussziffern? Häufigkeitsbegrenzung?</span></li>
+          <li><div class="step-num">4</div><span>Diagnose der Leistung zuordnen</span></li>
+          <li><div class="step-num">5</div><span>Speichern – Leistung ist im Schein dokumentiert</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Automatische Plausibilitätsprüfung</div>
+        Medical Office prüft jede EBM-Ziffer automatisch auf Abrechnungsfähigkeit, Ausschlüsse und Häufigkeitsbegrenzungen. Eine rote Markierung zeigt Konflikte an – diese müssen vor der Übergabe an die KV gelöst sein.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Pauschalen vs. Einzelleistungen</div>
+        In der GKV-Abrechnung ersetzen viele Pauschalen (wie die Hausärztliche Versichertenpauschale) Einzelleistungen. Einzelleistungen die durch eine Pauschale abgegolten sind, können nicht zusätzlich abgerechnet werden.
+      </div>
+    `,
+    questions: [
+      { q:"Was bedeutet EBM?", opts:["Einheitliches Behandlungsmodell","Einheitlicher Bewertungsmaßstab","Einheitliches Buchhaltungsmodell","Europäisches Bewertungsmaß"], correct:1, expl:"EBM = Einheitlicher Bewertungsmaßstab – regelt Leistungen und Punktwerte für die GKV-Abrechnung." },
+      { q:"Was ist eine GOP?", opts:["Gebührenpflichtige Ordnungsposition","Gebührenordnungsposition (EBM-Ziffer)","Grundleistungsordnung Praxis","Gesundheitsorganisationsprotokoll"], correct:1, expl:"GOP = Gebührenordnungsposition, die einzelne abrechenbare Leistung im EBM." },
+      { q:"Was prüft Medical Office automatisch bei jeder EBM-Ziffer?", opts:["Nur ob der Patient GKV-versichert ist","Abrechnungsfähigkeit, Ausschlüsse und Häufigkeitsbegrenzungen","Nur die Diagnose","Nur die Versichertennummer"], correct:1, expl:"Medical Office führt automatisch eine Plausibilitätsprüfung durch – Ausschlüsse und Häufigkeitsgrenzen werden geprüft." },
+      { q:"Was ist eine Versichertenpauschale?", opts:["Eine Zahlung des Patienten","Eine pauschale Vergütung für die Grundversorgung im Quartal","Eine Extraleistung","Eine Zuzahlung"], correct:1, expl:"Die Versichertenpauschale ist eine Quartalspauschale für die ärztliche Grundversorgung – abgegolten, unabhängig von Besuchszahl." },
+      { q:"Was zeigt eine rote Markierung bei einer EBM-Ziffer?", opts:["Besonders hohe Vergütung","Abrechnungskonflikt der vor KV-Übergabe gelöst werden muss","Privat zu berechnen","Nachtragsabrechnung"], correct:1, expl:"Rot markierte Ziffern haben einen Konflikt (Ausschluss, Häufigkeitsgrenze etc.) – muss vor der KV-Übergabe gelöst werden." },
+      { q:"Können Leistungen die durch eine Pauschale abgegolten sind zusätzlich abgerechnet werden?", opts:["Ja, immer","Ja, mit Begründung","Nein, das ist nicht möglich","Nur bei Privatpatienten"], correct:2, expl:"Leistungen die durch eine Pauschale abgegolten sind, können nicht zusätzlich abgerechnet werden – Doppelabrechnung ist unzulässig." },
+      { q:"Was sind Ausschlussziffern?", opts:["Verbotene Leistungen","EBM-Ziffern die nicht zusammen mit bestimmten anderen Ziffern abgerechnet werden dürfen","Ziffern ohne Vergütung","Streichungen durch die KV"], correct:1, expl:"Ausschlussziffern sind GOP die sich gegenseitig ausschließen und nicht im selben Quartal/Behandlungsfall abgerechnet werden dürfen." },
+      { q:"Was ist ein Behandlungsschein in der GKV?", opts:["Ein Überweisungszettel","Das Abrechnungsdokument für einen GKV-Patienten im Quartal","Ein Rezeptformular","Ein Einweisungsschein"], correct:1, expl:"Der Behandlungsschein ist das Quartalsdokument für GKV-Patienten – hier werden alle Leistungen und Diagnosen gesammelt." },
+      { q:"Wie berechnet sich das GKV-Honorar?", opts:["Fest pro Leistung","Punkte der GOP × aktueller Punktwert","Nach Zeitaufwand","Nach Schwierigkeitsgrad"], correct:1, expl:"GKV-Honorar = Punkte der GOP × aktueller Punktwert (der von der KV festgelegt wird und variieren kann)." },
+      { q:"Was bedeutet Häufigkeitsbegrenzung bei einer EBM-Ziffer?", opts:["Die Leistung darf nur von bestimmten Ärzten erbracht werden","Die Ziffer kann nur eine bestimmte Anzahl mal pro Quartal/Jahr abgerechnet werden","Die Leistung kostet extra","Eine zeitliche Begrenzung der Leistungsdauer"], correct:1, expl:"Häufigkeitsbegrenzungen legen fest wie oft eine GOP pro Quartal oder Jahr abgerechnet werden darf." }
+    ]
+  },
+  {
+    id:12, day:12, phase:2, title:"GOÄ-Abrechnung für Privatpatienten", tag:"Abrechnung", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>💴 GOÄ – Privatärztliche Abrechnung</h3>
+        <p>Die Gebührenordnung für Ärzte (GOÄ) regelt die Abrechnung gegenüber Privatpatienten und Selbstzahlern. Anders als beim EBM mit Pauschalen wird in der GOÄ jede einzelne Leistung berechnet – mit der Möglichkeit, einen individuellen Steigerungsfaktor anzuwenden.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">GOÄ vs. EBM</div>
+          <ul>
+            <li>GOÄ: Jede Leistung einzeln</li>
+            <li>GOÄ: Steigerungsfaktor möglich</li>
+            <li>GOÄ: Direkt an Patient berechnet</li>
+            <li>GOÄ: Keine KV-Übergabe</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Steigerungsfaktoren</div>
+          <ul>
+            <li>1,0-fach = Mindestsatz</li>
+            <li>2,3-fach = Regelsatz</li>
+            <li>3,5-fach = Höchstsatz (normal)</li>
+            <li>>3,5-fach = nur mit Begründung</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>🧾 GOÄ-Rechnung erstellen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Privatschein des Patienten öffnen</span></li>
+          <li><div class="step-num">2</div><span>GOÄ-Ziffern eingeben (Suche über Nummer oder Beschreibung)</span></li>
+          <li><div class="step-num">3</div><span>Steigerungsfaktor festlegen (Standard: 2,3-fach)</span></li>
+          <li><div class="step-num">4</div><span>Analogleistungen bei Bedarf eintragen</span></li>
+          <li><div class="step-num">5</div><span>Rechnung generieren und ausdrucken / per KIM versenden</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Analogleistungen (§6 GOÄ)</div>
+        Für Leistungen die nicht explizit in der GOÄ gelistet sind, darf man Analogziffern verwenden (nach §6 Abs. 2 GOÄ). Diese müssen als "entsprechend" gekennzeichnet und begründet werden. Wichtig bei neueren Verfahren.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Über 3,5-facher Satz</div>
+        Steigerungen über den 3,5-fachen Satz hinaus (bis 5,0-fach) müssen schriftlich gegenüber dem Patienten begründet werden. Medical Office erzeugt dafür automatisch einen Begründungstext – trotzdem Pflicht zur Aufklärung.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist der GOÄ-Regelsatz?", opts:["1,0-fach","2,3-fach","3,5-fach","5,0-fach"], correct:1, expl:"Der Regelsatz in der GOÄ ist der 2,3-fache Satz – dieser wird in der Regel ohne besondere Begründung akzeptiert." },
+      { q:"Was ist GOÄ?", opts:["Gesetzliche Ordnung Ärztekasse","Gebührenordnung für Ärzte (Privatärztliche Abrechnung)","Gemeinsamer Ordnungsrahmen Abrechnung","Grundlegende Ordnung Arzthonorar"], correct:1, expl:"GOÄ = Gebührenordnung für Ärzte – regelt die privatärztliche Abrechnung gegenüber Privatpatienten und Selbstzahlern." },
+      { q:"Wie unterscheidet sich GOÄ-Abrechnung von EBM bezüglich der Leistungen?", opts:["Kein Unterschied","GOÄ berechnet jede Leistung einzeln, EBM arbeitet oft mit Pauschalen","GOÄ hat Pauschalen, EBM Einzelleistungen","GOÄ hat weniger Ziffern"], correct:1, expl:"GOÄ = Einzelleistungsprinzip. EBM = häufig Pauschalen. Das macht GOÄ-Abrechnungen oft detailreicher." },
+      { q:"Was sind Analogleistungen nach §6 GOÄ?", opts:["Identische Leistungen aus dem EBM","Ähnliche Leistungen die analog zu bestehenden GOÄ-Ziffern berechnet werden","Kostenlose Leistungen","Gesetzlich nicht erlaubte Ziffern"], correct:1, expl:"Analogleistungen werden für nicht explizit in der GOÄ gelistete Leistungen verwendet – müssen als 'entsprechend' gekennzeichnet sein." },
+      { q:"Ab welchem Steigerungsfaktor ist eine schriftliche Begründung gegenüber dem Patienten Pflicht?", opts:["Ab 2,3-fach","Ab 3,5-fach","Ab 4,0-fach","Immer"], correct:1, expl:"Über dem 3,5-fachen Satz ist eine schriftliche Begründung Pflicht – Medical Office erzeugt diese automatisch." },
+      { q:"An wen wird die GOÄ-Rechnung gerichtet?", opts:["An die Krankenkasse","Direkt an den Patienten (bzw. seine PKV)","An die KV","An den Arbeitgeber"], correct:1, expl:"GOÄ-Rechnungen gehen direkt an den Patienten – dieser reicht sie bei seiner PKV ein (oder zahlt als Selbstzahler)." },
+      { q:"Was ist der Unterschied zwischen PKV-Patient und Selbstzahler bei der GOÄ?", opts:["Kein Unterschied in der Abrechnung","PKV-Patient hat eine private Krankenversicherung, Selbstzahler zahlt komplett aus eigener Tasche","Selbstzahler bekommt Rabatt","PKV zahlt immer 100%"], correct:1, expl:"Beide erhalten eine GOÄ-Rechnung. PKV-Patient reicht die Rechnung bei der Versicherung ein, Selbstzahler zahlt komplett selbst." },
+      { q:"Was bedeutet 'Mindestsatz' bei der GOÄ (1,0-fach)?", opts:["Der am häufigsten verwendete Satz","Der rechtlich niedrigste zulässige Steigerungsfaktor","Ein Sonderrabatt","Nur für Kinder"], correct:1, expl:"Der 1,0-fache Satz ist der rechtliche Mindestsatz – unter diesen Betrag darf GOÄ-Abrechnung nicht unterschreiten." },
+      { q:"Wie wird die GOÄ-Rechnung in Medical Office erstellt?", opts:["Manuell in Word","Automatisch aus den eingetragenen GOÄ-Ziffern generiert","Durch die KV","Per Handschrift"], correct:1, expl:"Medical Office generiert die GOÄ-Rechnung automatisch aus den eingetragenen Ziffern und Steigerungsfaktoren." },
+      { q:"Gibt es bei der GOÄ eine KV-Übergabe wie beim EBM?", opts:["Ja, monatlich","Ja, quartalsweise","Nein, GOÄ-Rechnungen gehen direkt an den Patienten","Nur bei hohen Beträgen"], correct:2, expl:"GOÄ-Abrechnungen werden nicht an die KV übergeben – sie werden direkt an den Patienten gestellt." }
+    ]
+  },
+  {
+    id:13, day:13, phase:2, title:"Überweisungen & Scheinmanagement", tag:"Scheine", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>📄 Scheinarten in Medical Office</h3>
+        <p>Im deutschen Gesundheitssystem gibt es verschiedene Scheintypen, die Medical Office vollständig abbildet. Jeder Schein entspricht einem Behandlungsfall und ist die Abrechnungsgrundlage für das Quartal.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">GKV-Scheine</div>
+          <ul>
+            <li>Krankenschein (Primärfall)</li>
+            <li>Überweisungsschein (Sekundärfall)</li>
+            <li>Notfallschein</li>
+            <li>Belegschein</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Privatscheine</div>
+          <ul>
+            <li>PKV-Schein</li>
+            <li>Selbstzahler-Schein</li>
+            <li>Beihilfeschein</li>
+            <li>Unfallschein (BG)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>🔄 Überweisung erstellen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Kartei → "Überweisung" oder Muster 6 aufrufen</span></li>
+          <li><div class="step-num">2</div><span>Überweisungsart wählen (Fachartz, Konsiliaruntersuchung, Mitbehandlung)</span></li>
+          <li><div class="step-num">3</div><span>Zielpraxis aus Adressbuch wählen oder manuell eingeben</span></li>
+          <li><div class="step-num">4</div><span>Überweisungsdiagnose und Fragestellung eintragen</span></li>
+          <li><div class="step-num">5</div><span>Drucken oder digital via KIM versenden</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 MVZ-Intern: Interne Überweisung</div>
+        Im MVZ ist die interne Überweisung zwischen Fachbereichen ein häufiger Vorgang. Medical Office kann diese als interne Überweisungen abbilden, wobei der Patient "praxisintern" zwischen Ärzten weitergeleitet wird.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Überweisungsschein vs. Primärfall</div>
+        Als Facharzt im MVZ: Bei Überweisung = Überweisungsschein (Sekundärfall). Bei eigenem GKV-Zugang (Hausarztzulassung o.ä.) = Primärfall. Falscher Scheintyp = falsche Abrechnung. Im Zweifelsfall nachfragen.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist Muster 6?", opts:["Das Kassenrezept","Der Überweisungsschein","Die Arbeitsunfähigkeitsbescheinigung","Das Rezept für BTM"], correct:1, expl:"Muster 6 ist der Überweisungsschein – das Standardformular für die Überweisung zu einem anderen Arzt." },
+      { q:"Was ist ein Sekundärfall in der GKV?", opts:["Ein Notfall","Ein Behandlungsfall auf Überweisungsschein","Ein zweiter Besuch im Quartal","Ein stationärer Fall"], correct:1, expl:"Ein Sekundärfall ist ein Behandlungsfall der durch Überweisung von einem anderen Arzt zustande kommt." },
+      { q:"Was ist der Unterschied zwischen 'Mitbehandlung' und 'Konsiliaruntersuchung' bei Überweisungen?", opts:["Kein Unterschied","Mitbehandlung = laufende Mitbehandlung; Konsiliar = einmalige Beurteilung/Empfehlung","Konsiliar ist teurer","Mitbehandlung nur für Fachärzte"], correct:1, expl:"Mitbehandlung ist für die laufende parallele Behandlung. Konsiliar ist für die einmalige Beurteilung und Empfehlung." },
+      { q:"Was ist ein BG-Schein?", opts:["Ein Blutgruppennachweis","Ein Schein für berufsgenossenschaftliche Behandlung (Arbeitsunfall)","Ein Behandlungsschein für gesetzliche Krankenkasse","Ein besonderer Grundpflegeschein"], correct:1, expl:"BG = Berufsgenossenschaft – BG-Scheine werden bei Arbeitsunfällen und Berufskrankheiten ausgestellt." },
+      { q:"Wie wird die Zielpraxis bei einer Überweisung ausgewählt?", opts:["Immer manuell eintippen","Aus dem integrierten Adressbuch der Praxis oder manuell","Nur aus einer KV-Liste","Wird automatisch vorgeschlagen"], correct:1, expl:"Die Zielpraxis kann aus dem Praxis-Adressbuch gewählt werden (schnell) oder manuell eingegeben werden." },
+      { q:"Was enthält eine Überweisung mindestens?", opts:["Nur den Patientennamen","Überweisungsdiagnose und Fragestellung (was soll der Kollege prüfen/behandeln?)","Nur die Diagnose","Alle Karteieintragen"], correct:1, expl:"Eine sinnvolle Überweisung enthält immer die Überweisungsdiagnose UND eine konkrete Fragestellung für den Kollegen." },
+      { q:"Was ist eine interne Überweisung im MVZ?", opts:["Nicht möglich","Weiterleitung eines Patienten zwischen verschiedenen Fachbereichen des gleichen MVZ","Ein interner Vermerk","Eine Rechnungsstellung zwischen Ärzten"], correct:1, expl:"Im MVZ können Patienten intern zwischen Fachbereichen überwiesen werden – Medical Office bildet das als internen Vorgang ab." },
+      { q:"Welcher Schein ist für einen GKV-Patienten beim Erstbesuch ohne Überweisung?", opts:["Überweisungsschein","Notfallschein","Krankenschein (Primärfall)","Privatschein"], correct:2, expl:"Ohne Überweisung ist es ein Primärfall – der Patient kommt direkt ohne Überweisung eines anderen Arztes." },
+      { q:"Was passiert mit dem falschen Scheintyp bei der Abrechnung?", opts:["Nichts, wird korrigiert","Falsche Abrechnung – kann zu Rückforderungen der KV führen","Wird automatisch korrigiert","Nur eine Warnung"], correct:1, expl:"Falscher Scheintyp führt zu fehlerhafter Abrechnung die von der KV beanstandet werden kann." },
+      { q:"Kann eine Überweisung digital via KIM versendet werden?", opts:["Nein, nur per Fax oder Ausdruck","Ja, digital via KIM möglich","Nur an Krankenhäuser","Nur an andere Medical-Office-Praxen"], correct:1, expl:"Überweisungen können digital via KIM (Kommunikation im Medizinwesen) an andere Praxen und Krankenhäuser gesendet werden." }
+    ]
+  },
+  {
+    id:14, day:14, phase:2, title:"AU-Bescheinigung & Formulare", tag:"Formulare", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>📋 Arbeitsunfähigkeitsbescheinigung (AU)</h3>
+        <p>Die AU (Muster 1) ist eines der häufigsten Formulare in der Praxis. Seit 2023 läuft die AU für GKV-Patienten als <strong>elektronische AU (eAU)</strong> – direkt digital an die Krankenkasse übermittelt. Medical Office unterstützt die eAU vollständig.</p>
+      </div>
+      <div class="content-section">
+        <h3>✍️ AU ausstellen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Kartei → "Formulare" → "AU / Muster 1"</span></li>
+          <li><div class="step-num">2</div><span>Zeitraum eingeben (von / bis) und Art: Erstbescheinigung oder Folgebescheinigung</span></li>
+          <li><div class="step-num">3</div><span>AU-Diagnose (ICD-10) auswählen</span></li>
+          <li><div class="step-num">4</div><span>Bei eAU: Digitale Übermittlung an Krankenkasse – automatisch</span></li>
+          <li><div class="step-num">5</div><span>Patientenausdruck: Patient bekommt seinen Ausdruck mit</span></li>
+        </ol>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Weitere häufige Formulare</div>
+          <ul>
+            <li>Muster 2: Laboranforderung</li>
+            <li>Muster 6: Überweisung</li>
+            <li>Muster 10: Krankenhaustransport</li>
+            <li>Muster 16: Kassenrezept</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Muster 20 & mehr</div>
+          <ul>
+            <li>Muster 20: Verordnung Reha</li>
+            <li>Muster 13: Heilmittel (Physio etc.)</li>
+            <li>Muster 14: Hilfsmittel</li>
+            <li>Muster 56: Sozialpäd. Zentrum</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Erst- vs. Folgebescheinigung</div>
+        Erstbescheinigung = erste AU in diesem Krankheitsfall. Folgebescheinigung = Verlängerung einer laufenden AU. Medical Office erkennt automatisch ob es sich um eine Erst- oder Folgebescheinigung handeln könnte.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ eAU-Übermittlungspflicht</div>
+        Seit 2023 müssen AU-Bescheinigungen für GKV-Patienten digital (eAU) an die Krankenkasse übermittelt werden. Bei technischen Problemen: Dokumentieren und sobald möglich nachholen – keine Papierlösung mehr als Standard.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist Muster 1?", opts:["Das Kassenrezept","Die Arbeitsunfähigkeitsbescheinigung (AU)","Die Überweisung","Der Krankenhauseinweisungsschein"], correct:1, expl:"Muster 1 ist die Arbeitsunfähigkeitsbescheinigung (AU) – eines der häufigsten Formulare in der Praxis." },
+      { q:"Was ist die eAU?", opts:["Eine erweiterte AU für Sonderfälle","Die elektronische AU – digitale Übermittlung an die Krankenkasse","Eine Auslands-AU","Eine AU für elektronische Berufe"], correct:1, expl:"eAU = elektronische Arbeitsunfähigkeitsbescheinigung – wird seit 2023 digital direkt an die Krankenkasse übermittelt." },
+      { q:"Was ist eine Folgebescheinigung?", opts:["Eine AU für einen neuen Krankheitsfall","Die Verlängerung einer laufenden AU im selben Krankheitsfall","Eine AU für Kinder","Eine nachträgliche AU"], correct:1, expl:"Folgebescheinigung verlängert eine bestehende AU im gleichen Krankheitsfall – Medical Office kann dies automatisch erkennen." },
+      { q:"Was ist Muster 13?", opts:["Ein Privatrezept","Heilmittelverordnung (z.B. Physiotherapie)","Eine Laborkarte","Ein Röntgenschein"], correct:1, expl:"Muster 13 ist die Heilmittelverordnung – für Physiotherapie, Ergotherapie, Logopädie etc." },
+      { q:"Bekommt der Patient bei der eAU noch einen Ausdruck?", opts:["Nein, alles digital","Ja, der Patient bekommt seinen eigenen Ausdruck zur Information","Nur auf Anfrage","Nur wenn er PKV-versichert ist"], correct:1, expl:"Auch bei der eAU bekommt der Patient seinen eigenen Ausdruck – die digitale Übermittlung läuft zusätzlich im Hintergrund." },
+      { q:"Was ist Muster 10?", opts:["Krankenhaus-Einweisung","Krankenhaustransport-Verordnung","Krankengeld-Antrag","Konsiliar-Überweisung"], correct:1, expl:"Muster 10 ist die Verordnung von Krankenhaustransport (Krankentransport oder Rettungsfahrt)." },
+      { q:"Wann muss eine Erstbescheinigung ausgestellt werden?", opts:["Immer","Beim ersten Mal in einem neuen Krankheitsfall","Nur bei schweren Erkrankungen","Bei jedem neuen Quartal"], correct:1, expl:"Erstbescheinigung = erster Ausfall in einem neuen Krankheitsfall. Verlängerungen sind Folgebescheinigungen." },
+      { q:"Was passiert bei technischen Problemen mit der eAU-Übermittlung?", opts:["Papierlösung als gleichwertige Alternative","Dokumentieren und sobald möglich digital nachholen","Patient muss selbst zur Krankenkasse","Nicht mehr möglich"], correct:1, expl:"Bei technischen Störungen: Vorfall dokumentieren und die eAU so schnell wie möglich nachträglich übermitteln." },
+      { q:"Für welches Formular benötigt man ICD-10-Codes?", opts:["Alle Formulare","Nur die AU","AU, Überweisung und Rezept (Diagnoseangabe)","Nur die Überweisung"], correct:2, expl:"ICD-10-Codes werden auf der AU (Pflicht), der Überweisung und auf dem Rezept (für Diagnoseangabe) benötigt." },
+      { q:"Was ist Muster 14?", opts:["Heilmittelverordnung","Hilfsmittelverordnung (Rollstuhl, Hörgerät etc.)","Häusliche Krankenpflege","Haushaltshilfe"], correct:1, expl:"Muster 14 ist die Hilfsmittelverordnung – für Rollstühle, Hörgeräte, Orthesen und andere technische Hilfsmittel." }
+    ]
+  },
+  {
+    id:15, day:15, phase:2, title:"Quartalsabschluss & KV-Übergabe", tag:"Abrechnung", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>📅 Der Quartalsabschluss – Überblick</h3>
+        <p>Am Ende eines Quartals werden alle GKV-Leistungen gesammelt und als Datei an die Kassenärztliche Vereinigung (KV) übergeben. Medical Office begleitet diesen Prozess mit einem geführten Workflow und automatischer Plausibilitätsprüfung.</p>
+      </div>
+      <div class="content-section">
+        <h3>🔄 Workflow Quartalsabschluss</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Plausibilitätsprüfung starten: Abrechnung → "Plausibilität prüfen"</span></li>
+          <li><div class="step-num">2</div><span>Alle roten Markierungen (Fehler) beheben</span></li>
+          <li><div class="step-num">3</div><span>Gelbe Hinweise prüfen und ggf. korrigieren</span></li>
+          <li><div class="step-num">4</div><span>Statistik und Vorschau des Honorars prüfen</span></li>
+          <li><div class="step-num">5</div><span>Übergabe erzeugen und an KV übermitteln (KVDT-Format)</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 KVDT-Format</div>
+        Die KV-Übergabe erfolgt im standardisierten KVDT-Format. Medical Office erzeugt diese Datei automatisch. Die Übermittlung läuft entweder über die Telematikinfrastruktur (TI) oder als Dateiupload auf dem KV-Portal.
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Häufige Fehler vor Abschluss</div>
+          <ul>
+            <li>Fehlende Diagnosen zu Leistungen</li>
+            <li>Versichertenkarte nicht eingelesen</li>
+            <li>Ausschlussziffern nicht bereinigt</li>
+            <li>Fehlende Überweisungsscheine</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Was Medical Office prüft</div>
+          <ul>
+            <li>Vollständigkeit der Stammdaten</li>
+            <li>Diagnose-Leistungs-Plausibilität</li>
+            <li>Häufigkeitsgrenzen</li>
+            <li>Scheinvollständigkeit</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Abgabefrist beachten</div>
+        Jede KV hat feste Abgabefristen für die Quartalsabrechnung (meist Mitte des Folgemonats). Medical Office zeigt die Frist an. Verspätete Einreichung kann zu Honorarkürzungen führen.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist KVDT?", opts:["Kassenärztlicher Datentransfer-Standard","KV-Direktüberweisung","Krankenhausversorgungsdatentransfer","Kassenärztliche Verwaltungsdatei"], correct:0, expl:"KVDT (Kassenärztlicher Datentransfer) ist das Standardformat für die Übermittlung der Quartalsabrechnung an die KV." },
+      { q:"Was passiert bei verspäteter KV-Abgabe?", opts:["Nichts","Honorarkürzungen möglich","Praxiszulassung gefährdet","Automatische Verlängerung"], correct:1, expl:"Verspätete Einreichung kann zu Honorarkürzungen durch die KV führen – Fristen unbedingt einhalten." },
+      { q:"Was zeigt eine rote Markierung in der Plausibilitätsprüfung?", opts:["Besonders hohe Vergütung","Einen Fehler der vor der Übergabe bereinigt werden muss","Einen Hinweis","Eine besondere Leistung"], correct:1, expl:"Rote Markierungen sind Fehler die zwingend vor der KV-Übergabe behoben werden müssen." },
+      { q:"Was ist ein häufiger Fehler beim Quartalsabschluss?", opts:["Zu viele Patienten","Fehlende Diagnosen zu abgerechneten Leistungen","Zu viele Briefe","Falsche Schriftart"], correct:1, expl:"Fehlende Diagnosen zu Abrechnungsleistungen ist einer der häufigsten Fehler – Medical Office markiert diese automatisch." },
+      { q:"Wohin wird die KVDT-Datei übermittelt?", opts:["An die Krankenkassen direkt","An die Kassenärztliche Vereinigung (KV)","An das Gesundheitsamt","An die Ärztekammer"], correct:1, expl:"Die KVDT-Datei wird an die zuständige Kassenärztliche Vereinigung (KV) übermittelt." },
+      { q:"Wie oft wird die Quartalsabrechnung erstellt?", opts:["Monatlich","Halbjährlich","Jährlich","Quartalsweise (4x pro Jahr)"], correct:3, expl:"Die KV-Abrechnung läuft quartalsweise – also 4x pro Jahr: Q1 (Jan-Mär), Q2 (Apr-Jun), Q3 (Jul-Sep), Q4 (Okt-Dez)." },
+      { q:"Was ist eine Plausibilitätsprüfung?", opts:["Eine manuelle Kontrolle durch einen Buchhalter","Automatische Prüfung auf Abrechnungsfehler und Inkonsistenzen","Eine externe Prüfung durch die KV","Eine Stichprobe"], correct:1, expl:"Die Plausibilitätsprüfung in Medical Office prüft automatisch alle Abrechnungsdaten auf Fehler und Inkonsistenzen." },
+      { q:"Was passiert mit gelben Hinweisen in der Plausibilitätsprüfung?", opts:["Müssen zwingend behoben werden","Sollten geprüft werden – sind Warnungen aber keine harten Fehler","Können ignoriert werden","Werden automatisch behoben"], correct:1, expl:"Gelbe Hinweise sind Warnungen – sie blockieren die Übergabe nicht, sollten aber geprüft und ggf. korrigiert werden." },
+      { q:"Wann werden Versichertenkarten-Fehler beim Abschluss auffällig?", opts:["Nie","In der Plausibilitätsprüfung – fehlende/veraltete Karten werden markiert","Erst wenn die KV ablehnt","Nur beim Druck"], correct:1, expl:"Die Plausibilitätsprüfung markiert Patienten bei denen die Versichertenkarte nicht eingelesen wurde." },
+      { q:"Über welchen Weg wird die KV-Übergabe heute bevorzugt übermittelt?", opts:["CD-ROM","Fax","Telematikinfrastruktur (TI) oder KV-Portal","Post"], correct:2, expl:"Die KV-Übergabe läuft heute über die Telematikinfrastruktur (TI) oder als Upload auf dem sicheren KV-Portal." }
+    ]
+  },
+  {
+    id:16, day:16, phase:2, title:"Telematikinfrastruktur (TI) & eHealth", tag:"TI/eHealth", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🔗 Was ist die Telematikinfrastruktur?</h3>
+        <p>Die Telematikinfrastruktur (TI) ist das sichere Datennetz des deutschen Gesundheitswesens. Über die TI kommunizieren Praxen, Krankenhäuser, Apotheken und Krankenkassen sicher und verschlüsselt. Medical Office ist vollständig TI-integriert.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">TI-Dienste im Überblick</div>
+          <ul>
+            <li>eAU (elektronische AU)</li>
+            <li>eRezept</li>
+            <li>KIM (sicheres Messaging)</li>
+            <li>ePA (elektronische Patientenakte)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Technische Komponenten</div>
+          <ul>
+            <li>Konnektor (TI-Gateway)</li>
+            <li>Kartenterminal (eHBA/SMC-B)</li>
+            <li>eHBA = Arztausweis digital</li>
+            <li>SMC-B = Praxisausweis digital</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 ePA – Elektronische Patientenakte</div>
+        Ab 2025 haben GKV-Patienten automatisch eine ePA bei ihrer Krankenkasse. Praxen können relevante Dokumente (Arztbriefe, Befunde, Medikamentenpläne) in die ePA einstellen. Medical Office unterstützt die ePA-Integration.
+      </div>
+      <div class="content-section">
+        <h3>🔐 Sicherheit in der TI</h3>
+        <p>Alle Kommunikation über die TI ist Ende-zu-Ende-verschlüsselt. Der Konnektor in der Praxis ist das "Gateway" – ohne ihn kein TI-Zugang. Bei Konnektor-Problemen fallen alle TI-Dienste aus. Wichtig: Immer Ausfallkonzept haben.</p>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ eHBA – Arztausweis</div>
+        Der eHBA (elektronischer Heilberufsausweis) ist der digitale Arztausweis und für viele TI-Dienste zwingend. Jeder Arzt im MVZ braucht seinen eigenen eHBA. Bei Ablauf oder Verlust sind bestimmte TI-Dienste nicht mehr nutzbar.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist die Telematikinfrastruktur (TI)?", opts:["Ein Abrechnungsprogramm","Das sichere digitale Datennetz des deutschen Gesundheitswesens","Ein Betriebssystem für Praxen","Ein Kommunikationsanbieter"], correct:1, expl:"Die TI ist das verschlüsselte Datennetz das Praxen, Krankenhäuser, Apotheken und Kassen sicher verbindet." },
+      { q:"Was ist ein Konnektor?", opts:["Ein Drucker","Das TI-Gateway der Praxis – Verbindung zum TI-Netz","Ein Chipkartenleser","Ein Backup-Server"], correct:1, expl:"Der Konnektor ist die Hardware in der Praxis die den Anschluss an die TI herstellt – ohne ihn kein TI-Zugang." },
+      { q:"Was ist der eHBA?", opts:["Elektronische Hausbesuchsabrechnung","Elektronischer Heilberufsausweis (digitaler Arztausweis)","Einheitliches Honorar Bescheinigung Ärzte","Elektronisches Hilfsmittelbestellsystem Apotheke"], correct:1, expl:"eHBA = elektronischer Heilberufsausweis – der digitale Arztausweis, benötigt für viele TI-Dienste wie eRezept und eAU." },
+      { q:"Was ist die ePA?", opts:["Elektronische Praxisabrechnung","Elektronische Patientenakte","Elektronische Plausibilitätsanalyse","Einheitliche Praxisakte"], correct:1, expl:"ePA = elektronische Patientenakte – GKV-Patienten haben ab 2025 automatisch eine ePA bei ihrer Krankenkasse." },
+      { q:"Was ist KIM?", opts:["Kassenärztliche Informationsmaske","Kommunikation im Medizinwesen (sicheres TI-Messaging)","Klinisches Informationsmanagement","Karteiintegration Medikamente"], correct:1, expl:"KIM = Kommunikation im Medizinwesen – der sichere, verschlüsselte Nachrichtenweg über die TI zwischen Praxen." },
+      { q:"Was passiert wenn der Konnektor ausfällt?", opts:["Nur die Abrechnung ist betroffen","Alle TI-Dienste (eAU, eRezept, KIM) fallen aus","Nur die ePA ist betroffen","Nichts, automatische Umleitung"], correct:1, expl:"Der Konnektor ist das Gateway – bei Ausfall sind alle TI-basierten Dienste nicht mehr nutzbar. Ausfallkonzept wichtig." },
+      { q:"Was ist die SMC-B?", opts:["Software Management Controller","Praxisausweis für die TI (Security Module Card Typ B)","Sprechstunden-Managementsystem","Stammdaten-Management Cloud Backup"], correct:1, expl:"SMC-B ist der digitale Praxisausweis – identifiziert die Praxis in der TI, unabhängig von einzelnen Ärzten." },
+      { q:"Kann Medical Office Dokumente in die ePA des Patienten einstellen?", opts:["Nein","Ja, Medical Office unterstützt die ePA-Integration","Nur Laborbefunde","Nur Rezepte"], correct:1, expl:"Medical Office unterstützt die ePA-Integration – Arztbriefe, Befunde und Medikamentenpläne können eingestellt werden." },
+      { q:"Braucht jeder Arzt im MVZ einen eigenen eHBA?", opts:["Nein, ein eHBA für die ganze Praxis reicht","Ja, jeder Arzt braucht seinen persönlichen eHBA","Nur der Praxisinhaber","Nur Vertragsärzte"], correct:1, expl:"Der eHBA ist personengebunden – jeder Arzt im MVZ braucht seinen eigenen elektronischen Heilberufsausweis." },
+      { q:"Wie ist die Kommunikation über die TI gesichert?", opts:["Durch Passwortschutz","Ende-zu-Ende-verschlüsselt","Durch Firewall der KV","Nicht verschlüsselt, aber zugangsbeschränkt"], correct:1, expl:"Alle TI-Kommunikation ist Ende-zu-Ende-verschlüsselt – höchster Sicherheitsstandard im Gesundheitswesen." }
+    ]
+  },
+  {
+    id:17, day:17, phase:2, title:"DSGVO & Datenschutz in der Praxis", tag:"Datenschutz", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>🔒 Datenschutz im Praxisalltag</h3>
+        <p>Gesundheitsdaten sind die sensibelsten personenbezogenen Daten die es gibt. Als MVZ unterliegt ihr der DSGVO, dem BDSG und dem ärztlichen Berufsrecht gleichzeitig. Medical Office bietet umfangreiche Datenschutzfunktionen.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Datenschutz in Medical Office</div>
+          <ul>
+            <li>Benutzerverwaltung mit Rollen</li>
+            <li>Zugriffsprotokollierung</li>
+            <li>Verschlüsselte Datenspeicherung</li>
+            <li>Automatische Datensicherung</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Mitarbeiter-Zugriffsrechte</div>
+          <ul>
+            <li>Arzt: Vollzugriff Kartei</li>
+            <li>MFA: Konfigurierbar</li>
+            <li>Abrechnung: Nur Abrechnungsdaten</li>
+            <li>Empfang: Nur Stammdaten/Termine</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Zugriffsprotokollierung (Audit Trail)</div>
+        Medical Office protokolliert jeden Zugriff auf Patientendaten: Wer hat wann welche Kartei geöffnet? Dieser Audit Trail ist bei Datenschutzverletzungen und DSGVO-Anfragen entscheidend. Er kann nicht gelöscht werden.
+      </div>
+      <div class="content-section">
+        <h3>👤 Auskunftsrecht der Patienten</h3>
+        <p>Patienten haben das Recht auf Auskunft, Kopie und Löschung ihrer Daten. Medical Office kann auf Knopfdruck einen vollständigen Datenauszug für einen Patienten erstellen. Für die Löschung gilt: Aufbewahrungspflichten (10 Jahre Kartei) gehen vor.</p>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Datenweitergabe</div>
+        Patientendaten dürfen NUR mit Einwilligung oder gesetzlicher Grundlage weitergegeben werden. Auch innerhalb des MVZ: Nur behandelnde Ärzte dürfen auf eine Kartei zugreifen. Keine Daten per unverschlüsselter E-Mail versenden.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist ein Audit Trail in Medical Office?", opts:["Eine Abrechnung","Protokollierung aller Datenzugriffe (wer hat wann welche Kartei geöffnet)","Ein Backup","Eine Sicherheitsprüfung"], correct:1, expl:"Der Audit Trail protokolliert lückenlos alle Kartei-Zugriffe – wichtig für Datenschutznachweise und Transparenz." },
+      { q:"Welche Aufbewahrungspflicht gilt für Patientenkarteien?", opts:["3 Jahre","5 Jahre","10 Jahre","30 Jahre"], correct:2, expl:"Patientenkarteien müssen mindestens 10 Jahre aufbewahrt werden – eine Löschung auf Patientenwunsch ist daher oft nicht möglich." },
+      { q:"Was darf per unverschlüsselter E-Mail versendet werden?", opts:["Laborergebnisse","Arztbriefe","Keine Patientendaten – E-Mail ist nicht sicher genug","Stammdaten"], correct:2, expl:"Patientendaten dürfen nie per unverschlüsselter E-Mail versendet werden – nur über sichere Kanäle wie KIM." },
+      { q:"Wer darf im MVZ auf eine Patientenkartei zugreifen?", opts:["Alle Mitarbeiter des MVZ","Nur der behandelnde Arzt und direkt beteiligte Personen","Nur der Praxisinhaber","Alle Ärzte des MVZ"],correct:1, expl:"Nur am Behandlungsfall beteiligte Personen dürfen auf die Kartei zugreifen – kein genereller MVZ-Zugriff." },
+      { q:"Was hat ein Patient laut DSGVO für ein Recht bezüglich seiner Daten?", opts:["Nur Einsicht","Auskunft, Kopie und unter Bedingungen Löschung","Keine Rechte bei Gesundheitsdaten","Nur beim Arzt direkt nachfragen"], correct:1, expl:"DSGVO garantiert: Auskunft, Kopie und Löschung (letzteres eingeschränkt durch Aufbewahrungspflichten)." },
+      { q:"Was sind Rollen in der Benutzerverwaltung?", opts:["Berufsbezeichnungen","Konfigurierbare Zugriffsrechte für verschiedene Mitarbeitergruppen","Passwörter","Schichtpläne"], correct:1, expl:"Rollen definieren welche Funktionen und Datenbereiche verschiedene Mitarbeitergruppen (Arzt, MFA, Empfang) nutzen dürfen." },
+      { q:"Kann der Audit Trail in Medical Office gelöscht werden?", opts:["Ja, vom Admin","Ja, nach 1 Jahr automatisch","Nein, er kann nicht gelöscht werden","Nur von der IT"], correct:2, expl:"Der Audit Trail kann nicht gelöscht werden – das ist ein datenschutzrechtliches Sicherheitsmerkmal." },
+      { q:"Was ist die gesetzliche Grundlage für die Datenweitergabe an behandelnde Ärzte?", opts:["Schweigepflicht","Implizite Einwilligung bei Behandlung oder ausdrückliche Einwilligung","Kein Gesetz nötig","BDSG §3"], correct:1, expl:"Die Weitergabe an direkt beteiligte Behandler ist durch implizite Behandlungseinwilligung gedeckt – für andere braucht es Einwilligung." },
+      { q:"Welche Datenschutzgrundlage gilt ZUSÄTZLICH zur DSGVO in Deutschland?", opts:["Nur DSGVO","DSGVO + BDSG (Bundesdatenschutzgesetz) + Ärztliches Berufsrecht","Nur das ärztliche Berufsrecht","ISO 27001"], correct:1, expl:"In Deutschland gilt DSGVO + BDSG (nationales Recht) + ärztliches Berufsrecht (Musterberufsordnung) gleichzeitig." },
+      { q:"Was erzeugt Medical Office für eine DSGVO-Auskunftsanfrage?", opts:["Nichts, muss manuell erstellt werden","Einen vollständigen Datenauszug aller gespeicherten Patientendaten","Nur die Stammdaten","Nur die letzten 2 Jahre"], correct:1, expl:"Medical Office kann auf Knopfdruck einen vollständigen Datenauszug für den Patienten generieren – für die DSGVO-Auskunft." }
+    ]
+  },
+  {
+    id:18, day:18, phase:2, title:"Statistiken & Auswertungen", tag:"Statistik", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>📊 Praxisstatistiken in Medical Office</h3>
+        <p>Medical Office bietet umfangreiche Auswertungsmöglichkeiten für Praxismanagement und Qualitätssicherung. Für ein MVZ sind regelmäßige Statistiken unverzichtbar – von der Fallzahlentwicklung bis zur Honoraranalyse.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Medizinische Auswertungen</div>
+          <ul>
+            <li>Diagnosehäufigkeiten (ICD)</li>
+            <li>Laborwert-Übersichten</li>
+            <li>Medikamentenverschreibungen</li>
+            <li>Impfstatistiken</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Betriebliche Auswertungen</div>
+          <ul>
+            <li>Fallzahlen pro Quartal/Arzt</li>
+            <li>Honorarentwicklung</li>
+            <li>Scheinzahlen (GKV/PKV)</li>
+            <li>Terminauslastung</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>🔍 Auswertung erstellen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Menü → "Statistik / Auswertungen"</span></li>
+          <li><div class="step-num">2</div><span>Auswertungstyp wählen (z.B. Diagnosehäufigkeit)</span></li>
+          <li><div class="step-num">3</div><span>Zeitraum und Filter festlegen (Arzt, Abteilung, Quartal)</span></li>
+          <li><div class="step-num">4</div><span>Auswertung berechnen lassen</span></li>
+          <li><div class="step-num">5</div><span>Als PDF/Excel exportieren oder direkt drucken</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 MVZ-Tipp: Arztvergleich</div>
+        Im MVZ lassen sich Auswertungen nach einzelnen Ärzten filtern. Ein Vergleich der Fallzahlen, Leistungsstruktur und Honorarentwicklung je Arzt ist wichtig für die interne Steuerung – und für Gespräche mit der KV.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Datenschutz bei Auswertungen</div>
+        Auch Statistiken können personenbezogene Daten enthalten wenn sie auf Einzelfall-Ebene ausgewertet werden. Anonymisierte Gesamtauswertungen sind datenschutzrechtlich unkritisch – Einzelfallauswertungen brauchen Berechtigung.
+      </div>
+    `,
+    questions: [
+      { q:"Was zeigt eine Fallzahlauswertung?", opts:["Die Anzahl der Patienten pro Krankheit","Die Anzahl der behandelten GKV/PKV-Fälle pro Zeitraum und Arzt","Nur die Abrechnungssummen","Die Anzahl der Rezepte"], correct:1, expl:"Fallzahlen zeigen wie viele GKV- und PKV-Fälle in einem Zeitraum behandelt wurden – aufschlussreich für Kapazitätsplanung." },
+      { q:"Was ist eine Diagnosehäufigkeitsauswertung?", opts:["Welche Diagnosen wie oft gestellt wurden","Wie häufig ein Patient kommt","Welche Diagnosen am teuersten sind","Vergleich mit anderen Praxen"], correct:0, expl:"Diagnosehäufigkeit zeigt welche ICD-Codes wie oft im Praxis-Kollektiv dokumentiert wurden – gut für Qualitätsmanagement." },
+      { q:"In welche Formate kann Medical Office Statistiken exportieren?", opts:["Nur PDF","Nur Excel","PDF und Excel (und weitere)","Nur Druck"], correct:2, expl:"Medical Office kann Auswertungen als PDF und Excel exportieren – ideal für externe Berichte und Weiterverarbeitung." },
+      { q:"Was kann im MVZ mit dem Arzt-Filter in Auswertungen gemacht werden?", opts:["Nur der eigene Arzt kann gefiltert werden","Vergleich von Fallzahlen, Leistungsstruktur und Honorar je Arzt","Anonymisierung der Daten","Nichts zusätzliches"], correct:1, expl:"Der Arzt-Filter erlaubt den direkten Vergleich zwischen Ärzten des MVZ – wichtig für interne Steuerung." },
+      { q:"Was ist eine Honorarauswertung?", opts:["Was Patienten bezahlt haben","Entwicklung des ärztlichen Honorars über Zeit (GKV-Punktwerte etc.)","Mitarbeitergehälter","Praxismiete und -kosten"], correct:1, expl:"Die Honorarauswertung zeigt die Entwicklung des KV-Honorars über Quartale – wichtig für Finanzplanung des MVZ." },
+      { q:"Sind Gesamtauswertungen datenschutzrechtlich kritisch?", opts:["Ja, immer","Nein, anonymisierte Gesamtauswertungen sind unkritisch","Nur bei mehr als 100 Patienten","Nur bei Diagnoseauswertungen"], correct:1, expl:"Anonymisierte Gesamtauswertungen (ohne Einzelfallbezug) sind datenschutzrechtlich in der Regel unkritisch." },
+      { q:"Was zeigt eine Terminauslastungsauswertung?", opts:["Welche Ärzte zu spät kommen","Wie gut die Terminkapazitäten genutzt werden (Auslastung in %)","Welche Terminarten gebucht werden","Nur die Anzahl der Absagen"], correct:1, expl:"Terminauslastung zeigt wie viel Prozent der verfügbaren Terminkapazität genutzt wird – für Ressourcenplanung." },
+      { q:"Was zeigt die Impfstatistik?", opts:["Impfstoffbestand","Welche Impfungen wie oft durchgeführt wurden","Impfpreise","Nur Kinderimpfungen"], correct:1, expl:"Die Impfstatistik wertet aus wie oft welche Impfungen in der Praxis durchgeführt wurden – nützlich für Berichte und QM." },
+      { q:"Wofür ist ein Quartalsvergleich der Fallzahlen nützlich?", opts:["Nur für die Steuererklärung","Trendanalyse und Kapazitätsplanung – wächst die Praxis, gibt es saisonale Schwankungen?","Für die KV-Abgabe zwingend","Nicht sinnvoll"], correct:1, expl:"Quartalsvergleiche zeigen Wachstumstrends und saisonale Muster – hilfreich für Personalplanung und Kapazitätssteuerung." },
+      { q:"Kann man Auswertungen nach Abteilungen im MVZ filtern?", opts:["Nein","Ja, wenn das MVZ entsprechend in Medical Office konfiguriert ist","Nur nach Ärzten","Nur nach Scheinarten"], correct:1, expl:"Bei korrekt konfiguriertem MVZ können Auswertungen nach Abteilungen, Fachbereichen und einzelnen Ärzten gefiltert werden." }
+    ]
+  },
+  {
+    id:19, day:19, phase:2, title:"Benutzerverwaltung & Praxiskonfiguration", tag:"Administration", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>⚙️ Medical Office einrichten und verwalten</h3>
+        <p>Als Nutzer eines MVZ wirst du mit der Benutzerverwaltung und Grundkonfiguration in Berührung kommen – sei es beim Einrichten neuer Mitarbeiter oder bei Änderungen der Praxisstruktur. Medical Office hat eine zentrale Administrationskonsole.</p>
+      </div>
+      <div class="content-section">
+        <h3>👥 Neuen Benutzer anlegen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Verwaltung → "Benutzerverwaltung" → "Neuer Benutzer"</span></li>
+          <li><div class="step-num">2</div><span>Benutzername und Passwort vergeben</span></li>
+          <li><div class="step-num">3</div><span>Rolle zuweisen (Arzt, MFA, Abrechnung, Admin)</span></li>
+          <li><div class="step-num">4</div><span>Ressourcen zuweisen (welche Ärzte/Räume sichtbar)</span></li>
+          <li><div class="step-num">5</div><span>Speichern – Benutzer kann sich sofort anmelden</span></li>
+        </ol>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Konfigurierbare Bereiche</div>
+          <ul>
+            <li>Terminarten und Farben</li>
+            <li>Briefvorlagen</li>
+            <li>EBM-Favoriten / GOÄ-Sets</li>
+            <li>Labornormalwerte</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">MVZ-spezifisch</div>
+          <ul>
+            <li>Abteilungsstruktur</li>
+            <li>Arzt-Ressourcen definieren</li>
+            <li>Vertretungsregelungen</li>
+            <li>Gemeinsame Vorlagen</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 EBM-Favoriten anlegen</div>
+        Für häufig genutzte EBM-Ziffern lohnt es sich, persönliche Favoriten anzulegen. Diese erscheinen dann schnell erreichbar in der Abrechnungsmaske. Im MVZ können auch geteilte Favoriten-Sets für einzelne Fachrichtungen erstellt werden.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Admin-Rechte mit Bedacht</div>
+        Admin-Rechte in Medical Office sollten nur an ausgewählte Personen vergeben werden. Admins können Benutzer anlegen, Rechte vergeben und Systemkonfigurationen ändern. Im MVZ empfehlen sich 2 Admins (einer als Backup).
+      </div>
+    `,
+    questions: [
+      { q:"Was definiert eine Benutzerrolle in Medical Office?", opts:["Den Benutzernamen","Die Zugriffsrechte und Funktionen die der Benutzer nutzen darf","Das Passwort","Den Arbeitsbeginn"], correct:1, expl:"Rollen definieren welche Bereiche und Funktionen ein Mitarbeiter nutzen darf – z.B. Arzt hat mehr Rechte als Empfang." },
+      { q:"Wie viele Admins empfehlen sich im MVZ?", opts:["Nur einer","Mindestens zwei (einer als Backup)","Alle Ärzte","Einer pro Abteilung"], correct:1, expl:"Mindestens zwei Admins empfohlen – wenn einer ausfällt oder die Praxis verlässt, gibt es immer einen Backup." },
+      { q:"Was sind EBM-Favoriten?", opts:["Besonders teure Ziffern","Persönlich gespeicherte häufig genutzte EBM-Ziffern für Schnellzugriff","Pflicht-Ziffern der KV","Automatisch generierte Ziffern"], correct:1, expl:"EBM-Favoriten sind gespeicherte häufig genutzte Ziffern die in der Abrechnungsmaske schnell erreichbar sind." },
+      { q:"Was sind Vertretungsregelungen in Medical Office?", opts:["Urlaubsplanung","Konfiguration wer für welchen Arzt im System vertritt (Sichtbarkeit, Termine)","Krankheitsabmeldung","Schichtpläne"], correct:1, expl:"Vertretungsregelungen legen fest wer bei Abwesenheit auf welche Ressourcen und Karteien zugreifen darf." },
+      { q:"Können Briefvorlagen praxisweit geteilt werden?", opts:["Nein, immer nur persönlich","Ja, gemeinsame Vorlagen können für alle Ärzte des MVZ erstellt werden","Nur für gleiche Fachrichtungen","Nur gegen Aufpreis"], correct:1, expl:"Geteilte Briefvorlagen sparen Zeit – im MVZ können standardisierte Vorlagen für alle Ärzte bereitgestellt werden." },
+      { q:"Was kann bei Terminarten konfiguriert werden?", opts:["Nur die Bezeichnung","Bezeichnung, Standarddauer und Farbe","Nur die Farbe","Nur die Dauer"], correct:1, expl:"Terminarten können mit Namen, Standarddauer (z.B. 10/20/30 Min.) und Farbe konfiguriert werden." },
+      { q:"Was ist eine Ressource in Medical Office?", opts:["Eine Medikamentenreserve","Ein Arzt, Behandlungsraum oder Gerät das im Terminbuch buchbar ist","Ein Budgetposten","Ein Labor-Gerät"], correct:1, expl:"Ressourcen sind buchbare Einheiten im Terminbuch: Ärzte, Behandlungsräume, Geräte (z.B. Ultraschall) etc." },
+      { q:"Kann ein Benutzer mehrere Rollen haben?", opts:["Nein, immer genau eine Rolle","Je nach Konfiguration können Mischrechte vergeben werden","Nur Ärzte können mehrere Rollen haben","Nur der Admin"], correct:1, expl:"Je nach System-Konfiguration können Benutzern angepasste Rechtekombinationen zugewiesen werden." },
+      { q:"Was sollte bei einem ausscheidenden Mitarbeiter sofort in Medical Office gemacht werden?", opts:["Nichts, Daten bleiben erhalten","Benutzerkonto deaktivieren oder löschen","Nur das Passwort ändern","Warten bis der neue Mitarbeiter kommt"], correct:1, expl:"Beim Ausscheiden sofort deaktivieren – das verhindert unberechtigten Zugriff auf Patientendaten nach dem Austritt." },
+      { q:"Was sind MVZ-spezifische Konfigurationen in Medical Office?", opts:["Nur das Logo","Abteilungsstruktur, Arzt-Ressourcen, Vertretungsregelungen, geteilte Vorlagen","Nur die Telefonanlage","Nur die Abrechnung"], correct:1, expl:"MVZ-spezifisch: Abteilungsstruktur abbilden, Ressourcen je Arzt, Vertretungsregelungen und gemeinsame Vorlagen." }
+    ]
+  },
+  {
+    id:20, day:20, phase:2, title:"Phase 2 Review – Alles bereit bis 31. Mai", tag:"Review", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🏆 Du hast die Basis-Zertifizierung erreicht!</div>
+        <p>Mit dem Abschluss von Phase 2 bist du für den Praxisalltag im MVZ mit Medical Office vollständig ausgestattet. Du beherrschst alle wesentlichen Funktionen von der Kartei bis zur KV-Abrechnung.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">✅ Phase 2 Kernkompetenzen</div>
+        EBM-Abrechnung · GOÄ-Privatrechnung · Überweisungen & Scheine · AU & Formulare · Quartalsabschluss & KV-Übergabe · Telematikinfrastruktur · DSGVO & Datenschutz · Statistiken & Auswertungen · Benutzerverwaltung
+      </div>
+      <div class="content-section">
+        <h3>📋 Deine Checkliste für den ersten Praxistag</h3>
+        <ol class="step-list">
+          <li><div class="step-num">✓</div><span>Benutzeranmeldung und eigene Zugangsdaten testen</span></li>
+          <li><div class="step-num">✓</div><span>Chipkartenleser und eHBA funktionsfähig</span></li>
+          <li><div class="step-num">✓</div><span>Terminbuch für die eigene Ressource eingerichtet</span></li>
+          <li><div class="step-num">✓</div><span>Erste Patienten aufrufen und Kartei prüfen</span></li>
+          <li><div class="step-num">✓</div><span>EBM-Favoriten angelegt</span></li>
+          <li><div class="step-num">✓</div><span>Brief- und Dokumentvorlagen vorhanden</span></li>
+        </ol>
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">🚀 Phase 3 – Automatisierung & Profi-Features</div>
+        Ab Tag 21 geht es um Prozessautomatisierung, Makros, Serienaktionen, Schnittstellen zu Drittsystemen und fortgeschrittene MVZ-Workflows. Für alle die noch tiefer gehen wollen.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist der Unterschied zwischen EBM und GOÄ?", opts:["Kein Unterschied","EBM = GKV (Pauschalen + KV), GOÄ = Privatpatienten (Einzelleistungen direkt)","GOÄ = GKV, EBM = Privat","EBM ist neuer als GOÄ"], correct:1, expl:"EBM gilt für GKV-Patienten (KV-Abrechnung, Pauschalen), GOÄ für Privat- und Selbstzahler (Einzelleistungen direkt an Patienten)." },
+      { q:"Was ist der Steigerungsfaktor in der GOÄ?", opts:["Qualitätsmerkmal","Multiplikator für den GOÄ-Grundbetrag (Standard 2,3-fach)","Eine Zuschlagsziffer","Inflationsausgleich"], correct:1, expl:"Der Steigerungsfaktor multipliziert den Grundbetrag der GOÄ-Ziffer – Standard ist 2,3-fach, max. 3,5-fach ohne Begründung." },
+      { q:"Was ist die eAU?", opts:["Externe Arztunterstützung","Elektronische Arbeitsunfähigkeitsbescheinigung – digital an Krankenkasse","Erweitertes Abrechnungsupdate","Elektronisches Aufgaben-Update"], correct:1, expl:"eAU = elektronische AU – seit 2023 Pflicht für GKV, wird direkt digital an die Krankenkasse übermittelt." },
+      { q:"Was prüft die Plausibilitätsprüfung beim Quartalsabschluss?", opts:["Nur die Patientenzahl","Vollständigkeit, Diagnose-Leistungs-Plausibilität, Ausschlüsse, Häufigkeitsgrenzen","Nur die Honorarsumme","Nur fehlende Adressen"], correct:1, expl:"Die automatische Plausibilitätsprüfung prüft Vollständigkeit, Diagnosen, Ausschlüsse und Häufigkeitsgrenzen." },
+      { q:"Was ist KIM?", opts:["Karteiinformationsmanagement","Kommunikation im Medizinwesen – sicherer TI-Nachrichtenkanal","Krankenkasseninformationsmaske","Klinisches Informationsmodul"], correct:1, expl:"KIM ist der sichere, verschlüsselte Kommunikationskanal über die TI zwischen allen Gesundheitseinrichtungen." },
+      { q:"Wie lange müssen Patientenkarteien aufbewahrt werden?", opts:["3 Jahre","5 Jahre","10 Jahre","Unbegrenzt"], correct:2, expl:"Patientenkarteien unterliegen einer 10-jährigen Aufbewahrungspflicht – eine Löschung auf Wunsch ist daher eingeschränkt." },
+      { q:"Was ist der Audit Trail?", opts:["Eine Finanzprüfung","Protokoll aller Datenzugriffe in Medical Office","Eine technische Prüfung","Ein Qualitätsbericht"], correct:1, expl:"Der Audit Trail protokolliert lückenlos alle Zugriffe auf Patientendaten – kann nicht gelöscht werden." },
+      { q:"Welches Format wird für die KV-Übergabe verwendet?", opts:["PDF","Excel","KVDT","XML"], correct:2, expl:"Die Quartalsabrechnung wird im KVDT-Format (Kassenärztlicher Datentransfer) an die KV übermittelt." },
+      { q:"Was ist der eHBA?", opts:["Ein Gesundheitscheck","Elektronischer Heilberufsausweis – digitaler Arztausweis für TI-Dienste","Elektronische Honorarberechnung Ärzte","Ein Laborgerät"], correct:1, expl:"eHBA = elektronischer Heilberufsausweis – jeder Arzt braucht seinen eigenen für TI-Dienste wie eRezept und eAU." },
+      { q:"Was sind Benutzerrollen in Medical Office?", opts:["Berufsbezeichnungen","Konfigurierbare Rechtepakete die definieren wer was darf","Schichtplan-Bezeichnungen","Buchhalterische Kategorien"], correct:1, expl:"Benutzerrollen sind konfigurierbare Rechtepakete – definieren welche Funktionen und Daten ein Mitarbeiter nutzen/sehen darf." }
+    ]
+  },
+
+  // PHASE 3 – PROFI
+  {
+    id:21, day:21, phase:3, title:"Automatisierung & Makros", tag:"Automatisierung", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>⚡ Automatisierung in Medical Office</h3>
+        <p>Medical Office bietet verschiedene Automatisierungsfunktionen die Routineaufgaben vereinfachen und beschleunigen. Von einfachen Textbausteinen bis zu komplexen Workflows – Automatisierung spart täglich wertvolle Zeit.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Automatisierungsebenen</div>
+          <ul>
+            <li>Textbausteine (Kürzel → Text)</li>
+            <li>Vorlagen mit Variablen</li>
+            <li>Automatische Trigger (bei Ereignis)</li>
+            <li>Serienaktionen (Massenprozesse)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Häufige Automatisierungen</div>
+          <ul>
+            <li>Recall-Briefe (Vorsorge-Erinnerung)</li>
+            <li>Automatische Wiedervorlagen</li>
+            <li>Befund-Eingangs-Workflows</li>
+            <li>Terminbestätigungs-SMS/E-Mail</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>📝 Textbausteine einrichten</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Verwaltung → "Textbausteine" → "Neu"</span></li>
+          <li><div class="step-num">2</div><span>Kürzel vergeben (z.B. "kb" für "Kein Befund")</span></li>
+          <li><div class="step-num">3</div><span>Langtext eingeben (wird beim Kürzel automatisch expandiert)</span></li>
+          <li><div class="step-num">4</div><span>Gültigkeitsbereich: Nur für mich oder praxisweit</span></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Recall-Funktion im MVZ</div>
+        Die Recall-Funktion sendet automatisiert Erinnerungsbriefe oder -SMSen an Patienten die z.B. seit X Quartalen nicht erschienen sind, eine Vorsorge-Untersuchung überfällig haben oder ein Impfintervall erreicht haben.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Datenschutz bei automatisierten Mitteilungen</div>
+        Für automatisierte Patientenkommunikation (SMS, E-Mail) braucht es die dokumentierte Einwilligung des Patienten. In Medical Office kann diese Einwilligung in den Stammdaten hinterlegt werden.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist ein Textbaustein?", opts:["Ein Diagnose-Kürzel","Ein Kürzel das automatisch zu einem langen Text expandiert","Ein Brieftemplate","Eine EBM-Ziffer"], correct:1, expl:"Textbausteine sind Kürzel (z.B. 'kb') die beim Tippen automatisch zu vollständigen Texten expandieren." },
+      { q:"Was ist die Recall-Funktion?", opts:["Ein Rückruf-System für Ärzte","Automatisierte Erinnerungskommunikation an Patienten (Vorsorge, Impfungen etc.)","Eine Funktion zum Wiederholen von Aktionen","Ein Fehler-Rückgängig-System"], correct:1, expl:"Recall sendet automatisch Erinnerungen an Patienten z.B. für überfällige Vorsorgeuntersuchungen oder Impfintervalle." },
+      { q:"Was braucht man für automatisierte SMS-/E-Mail-Kommunikation mit Patienten?", opts:["Nichts, ist standardmäßig erlaubt","Dokumentierte Einwilligung des Patienten","KV-Genehmigung","Admin-Rechte reichen aus"], correct:1, expl:"Für automatisierte digitale Kommunikation (SMS, E-Mail) muss die Einwilligung des Patienten dokumentiert vorliegen." },
+      { q:"Was sind Serienaktionen?", opts:["Mehrere Aktionen hintereinander für einen Patienten","Massenaktionen für viele Patienten gleichzeitig (z.B. Recall-Briefe versenden)","Wiederholende Termine","Serie von Diagnosen"], correct:1, expl:"Serienaktionen erlauben es, eine Aktion (z.B. Brief versenden) für viele Patienten gleichzeitig auszuführen." },
+      { q:"Was ist ein automatischer Trigger?", opts:["Ein manuell ausgelöster Prozess","Eine Aktion die automatisch bei einem definierten Ereignis ausgelöst wird","Ein Alarm-Signal","Ein Backup-Mechanismus"], correct:1, expl:"Trigger lösen automatisch Aktionen aus wenn ein Ereignis eintritt – z.B. 'Neuer Laborbefund eingetroffen' → Aufgabe erstellen." },
+      { q:"Für wen können Textbausteine sichtbar sein?", opts:["Nur für den Ersteller","Nur für Ärzte","Für den Ersteller persönlich ODER praxisweit für alle","Nur für Admins"], correct:2, expl:"Textbausteine können persönlich (nur für mich) oder praxisweit (für alle Mitarbeiter) eingerichtet werden." },
+      { q:"Was ist ein Befund-Eingangs-Workflow?", opts:["Ein Formular für Labore","Automatisierte Schritte die beim Eingang eines Befundes ausgelöst werden","Ein Befundarchiv","Eine Laboranforderung"], correct:1, expl:"Befund-Workflows automatisieren den Prozess nach Befundeingang: z.B. Arzt benachrichtigen, Wiedervorlage erstellen." },
+      { q:"Welche Automatisierung spart im MVZ-Alltag die meiste Zeit?", opts:["Nur Textbausteine","Kombination aus Textbausteinen, Vorlagen und Recall","Nur Recall","Nur automatische Termine"], correct:1, expl:"Die Kombination aus Textbausteinen (Dokumentation), Vorlagen (Briefe) und Recall (Patientenmanagement) bringt den größten Zeitgewinn." },
+      { q:"Kann man praxisweite Textbausteine für verschiedene Fachbereiche anlegen?", opts:["Nein","Ja, mit Kategorisierung nach Fachbereich möglich","Nur der Admin kann praxisweite Bausteine erstellen","Maximal 10 praxisweite Bausteine"], correct:1, expl:"Praxisweite Textbausteine können nach Kategorien/Fachbereichen strukturiert werden – jeder Arzt sieht was für ihn relevant ist." },
+      { q:"Was ist eine Terminbestätigungs-Automatisierung?", opts:["Automatische Terminverlängerung","Automatisches Versenden von Terminbestätigungen an Patienten","Automatische Terminerinnerung für Ärzte","Termin-Backup-System"], correct:1, expl:"Automatische Terminbestätigungen (SMS/E-Mail) werden ohne manuellen Aufwand nach Terminbuchung an Patienten gesendet." }
+    ]
+  },
+  {
+    id:22, day:22, phase:3, title:"Schnittstellen & Drittsysteme", tag:"Integration", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🔗 Medical Office im Systemverbund</h3>
+        <p>Ein modernes MVZ nutzt nicht nur das PVS. Medical Office kann mit einer Vielzahl von Drittsystemen kommunizieren: Laborsystemen, Röntgensoftware (RIS/PACS), Praxisgeräten, Telefonsystemen und externen Portalen.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Häufige Schnittstellen</div>
+          <ul>
+            <li>Labor (LDT, HL7)</li>
+            <li>RIS/PACS (Radiologie)</li>
+            <li>EKG-Geräte (direkt)</li>
+            <li>Spirometrie-Geräte</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Externe Portale & Dienste</div>
+          <ul>
+            <li>KV-SafeNet / KV-Portal</li>
+            <li>Telematikinfrastruktur (TI)</li>
+            <li>Selektivverträge-Portale</li>
+            <li>eArztbrief-Dienste</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>📡 Gerätekopplung einrichten</h3>
+        <p>Viele Praxisgeräte können direkt mit Medical Office gekoppelt werden. EKG-Kurven, Spirometrie-Ergebnisse und Blutdruckprotokolle werden dann automatisch der Patientenkartei zugeordnet – ohne manuelle Übertragung.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 RIS/PACS-Integration</div>
+        In einem MVZ mit eigener Radiologie ist die RIS/PACS-Integration besonders wertvoll: Radiologiebefunde erscheinen direkt in der Kartei des Patienten. Überweisungen können direkt aus Medical Office ins RIS übergeben werden.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Schnittstellenkonfiguration = Admin-Aufgabe</div>
+        Das Einrichten von Schnittstellen zu Drittsystemen ist eine Admin- und IT-Aufgabe. Als Anwender solltest du wissen welche Schnittstellen vorhanden sind und wie du die eingehenden Daten nutzt – das Einrichten selbst erfordert technisches Know-how.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist PACS?", opts:["Praxis-Administrations-Computer-System","Picture Archiving and Communication System (Bildarchivierung Radiologie)","Patienten-Akten-Cloud-Speicher","Privates Abrechnungs-Computersystem"], correct:1, expl:"PACS = Picture Archiving and Communication System – digitales System für Speicherung und Verwaltung radiologischer Bilder." },
+      { q:"Was ist ein RIS?", opts:["Rechnungsintegrations-Software","Radiologie-Informations-System","Rezept-Import-System","Recall-Informations-System"], correct:1, expl:"RIS = Radiologie-Informations-System – verwaltet Aufträge, Befunde und Workflow in der Radiologie." },
+      { q:"Welches Format nutzen die meisten Laborgeräte für die Datenübertragung?", opts:["PDF","LDT oder HL7","CSV","XML"], correct:1, expl:"Laborgeräte nutzen LDT (Labor-Daten-Träger) oder HL7 als Standardformate – Medical Office versteht beide." },
+      { q:"Was passiert bei einer EKG-Gerätekopplung?", opts:["Das EKG muss manuell übertragen werden","EKG-Kurven werden automatisch der Patientenkartei zugeordnet","Nur der Befund wird übertragen","Funktioniert nur mit bestimmten Geräten"], correct:1, expl:"Bei Gerätekopplung werden EKG-Kurven direkt und automatisch der korrekten Patientenkartei in Medical Office zugeordnet." },
+      { q:"Was ist KV-SafeNet?", opts:["Ein Virenschutzprogramm","Sicheres Netzwerk der KV für Praxis-KV-Kommunikation","Ein Backup-System","Eine Firewall"], correct:1, expl:"KV-SafeNet ist das sichere Netzwerk der KVen für die Kommunikation zwischen Praxen und KV – für Abrechnung und Informationen." },
+      { q:"Wer richtet Schnittstellen zu Drittsystemen ein?", opts:["Jeder Arzt selbst","Admin und IT – kein normaler Anwender-Aufgabe","Die KV","Der Gerätehersteller alleine"], correct:1, expl:"Schnittstellenkonfiguration ist Admin- und IT-Aufgabe – erfordert technisches Know-how und Systemrechte." },
+      { q:"Welchen Vorteil hat die RIS/PACS-Integration im MVZ?", opts:["Günstiger","Radiologiebefunde erscheinen direkt in der Patientenkartei ohne manuelle Übertragung","Schnellere Abrechnung","Keine Vorteile"], correct:1, expl:"Direkte Integration bedeutet: Radiologiebefunde sind sofort in der Kartei verfügbar – keine manuelle Übertragung, kein Zeitverlust." },
+      { q:"Was versteht man unter Gerätekopplung?", opts:["Zwei Praxiscomputer verbinden","Direkte Verbindung zwischen Praxisgerät und PVS für automatische Datenübernahme","Ein Kabelverbinder","Netzwerkverbindung"], correct:1, expl:"Gerätekopplung = direkte Verbindung zwischen Gerät (EKG, Spirometrie etc.) und Medical Office für automatische Datenübernahme." },
+      { q:"Was sind Selektivverträge-Portale?", opts:["Allgemeine Arztportale","Portale für die Abwicklung von Sonderverträgen zwischen Praxen und Krankenkassen (z.B. DMP)","Einkaufsportale für Praxisbedarf","Fortbildungsportale"], correct:1, expl:"Selektivverträge-Portale (z.B. für DMP, HzV) wickeln Sonderverträge ab – Medical Office kann diese Daten exportieren/importieren." },
+      { q:"Was ist ein eArztbrief-Dienst?", opts:["Ein E-Mail-Dienst für Ärzte","Dienst für den sicheren digitalen Versand von Arztbriefen (z.B. via TI/KIM)","Ein Archivdienst","Ein Übersetzungsdienst"], correct:1, expl:"eArztbrief-Dienste ermöglichen den sicheren digitalen Versand von Arztbriefen – über TI/KIM als bevorzugter Standard." }
+    ]
+  },
+  {
+    id:23, day:23, phase:3, title:"Qualitätsmanagement & QM-Dokumentation", tag:"QM", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>📋 QM im MVZ mit Medical Office</h3>
+        <p>Jedes MVZ ist zur Einführung und Weiterentwicklung eines Qualitätsmanagementsystems (QM) verpflichtet. Medical Office unterstützt QM-Prozesse direkt – von Fehlermeldesystemen bis zu strukturierten Auswertungen.</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">QM-relevante Funktionen</div>
+          <ul>
+            <li>Strukturierte Diagnoseerfassung</li>
+            <li>Leitlinien-konforme Workflows</li>
+            <li>Auswertungen für QM-Berichte</li>
+            <li>Recall für Vorsorge-Programme</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Dokumentationspflichten</div>
+          <ul>
+            <li>DMP-Dokumentation (Diabetes etc.)</li>
+            <li>Impfdokumentation</li>
+            <li>Vorsorge-Nachverfolgung</li>
+            <li>Qualitätsindikatoren</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>📊 DMP – Disease-Management-Programme</h3>
+        <p>Für Patienten in DMPs (z.B. Diabetes mellitus Typ 2, KHK, COPD) gibt es spezifische Dokumentationsanforderungen. Medical Office hat eigene DMP-Masken die die Pflichtparameter strukturiert erfassen und automatisch für die Übergabe an die KV aufbereiten.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 DMP-Recall automatisieren</div>
+        Patienten in DMPs müssen regelmäßig vorstellig werden (z.B. Diabetes alle 6 Monate). Medical Office kann automatische Recall-Aktionen für DMP-Patienten einrichten – so wird kein Patient vergessen.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ DMP-Dokumentation = Vergütungsvoraussetzung</div>
+        Vollständige und fristgerechte DMP-Dokumentation ist Voraussetzung für die DMP-Vergütung durch die KV. Fehlende oder fehlerhafte Dokumentation führt zu Rückforderungen oder Ausschluss aus dem DMP.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist ein DMP?", opts:["Digitales Managementprogramm","Disease-Management-Programm für chronisch Kranke","Datenmanagementsystem Praxis","Deutsches Medizinprotokoll"], correct:1, expl:"DMP = Disease-Management-Programm – strukturierte Behandlungsprogramme für chronische Erkrankungen wie Diabetes oder KHK." },
+      { q:"Welche DMPs sind in der Praxis am häufigsten?", opts:["Grippe und Erkältung","Diabetes mellitus Typ 2, KHK, COPD, Brustkrebs","Bluthochdruck und Migräne","Burnout und Depression"], correct:1, expl:"Die häufigsten DMPs sind Diabetes mellitus Typ 2, Koronare Herzkrankheit (KHK), COPD und Brustkrebs." },
+      { q:"Was passiert bei fehlerhafter DMP-Dokumentation?", opts:["Nichts","Rückforderungen oder Ausschluss aus dem DMP durch die KV","Nur eine Warnung","Automatische Korrektur"], correct:1, expl:"Fehlerhafte oder fehlende DMP-Dokumentation kann zu Vergütungsrückforderungen oder Ausschluss aus dem Programm führen." },
+      { q:"Was bieten DMP-Masken in Medical Office?", opts:["Nur Erinnerungen","Strukturierte Erfassung aller DMP-Pflichtparameter und automatische KV-Aufbereitung","Nur Statistiken","Nur Formulare zum Ausdrucken"], correct:1, expl:"DMP-Masken erfassen strukturiert alle Pflichtparameter und bereiten diese automatisch für die KV-Übergabe auf." },
+      { q:"Was sind Qualitätsindikatoren?", opts:["Preise für gute Qualität","Messgrößen die die Qualität der Versorgung bewertbar machen","Qualitätszertifikate","Nur für Kliniken relevant"], correct:1, expl:"Qualitätsindikatoren sind definierte Messgrößen die zeigen ob Qualitätsziele erreicht werden – z.B. HbA1c <7,5% bei Diabetikern." },
+      { q:"Was ist die Vorsorge-Nachverfolgung in Medical Office?", opts:["Erinnerung an Arztgeburtstage","Tracking ob Vorsorgeuntersuchungen fristgerecht durchgeführt wurden","Nachverfolgung von Rezepten","Medikamenten-Compliance"], correct:1, expl:"Vorsorge-Nachverfolgung zeigt welche Patienten fällige Vorsorgeuntersuchungen (Krebsvorsorge, Check-up etc.) noch nicht hatten." },
+      { q:"Wie oft müssen DMP-Diabetes-Patienten typischerweise vorstellig werden?", opts:["Monatlich","Alle 3 Monate (quartalsweise)","Alle 6 Monate (halbjährlich)","Jährlich"], correct:2, expl:"DMP Diabetes Typ 2 erfordert in der Regel halbjährliche Kontrolltermine – Medical Office kann diese automatisch erinnern." },
+      { q:"Ist QM im MVZ freiwillig?", opts:["Ja, komplett freiwillig","Nein, jedes MVZ ist zur Einführung und Weiterentwicklung eines QM-Systems verpflichtet","Nur ab 5 Ärzten","Nur für Kliniken"], correct:1, expl:"QM ist für alle niedergelassenen Ärzte und MVZ gesetzlich vorgeschrieben (§135a SGB V)." },
+      { q:"Was ist ein Fehlermeldessystem im QM-Kontext?", opts:["Ein System für Abrechnungsfehler","Ein strukturiertes System zur anonymen Meldung und Auswertung von Behandlungsfehlern/-beinahefehlern","Ein Debugging-Tool","Ein Patientenbeschwerdesystem"], correct:1, expl:"CIRS (Critical Incident Reporting System) – anonymes Fehlermelde- und Lernsystem für Beinahefehler im Praxisalltag." },
+      { q:"Welche Daten können für einen QM-Bericht aus Medical Office ausgewertet werden?", opts:["Keine","Diagnosehäufigkeiten, Vorsorge-Compliance, DMP-Parameter, Impfquoten und mehr","Nur Abrechnungsdaten","Nur Patientenzahlen"], correct:1, expl:"Medical Office liefert für QM-Berichte: Diagnosehäufigkeiten, DMP-Parameter, Vorsorge-Compliance, Impfquoten und Fallzahlen." }
+    ]
+  },
+  {
+    id:24, day:24, phase:3, title:"Notfallmanagement & Sicherheit", tag:"Notfall", mins:25,
+    content: `
+      <div class="content-section">
+        <h3>🚨 Notfall in der Praxis – Software-Perspektive</h3>
+        <p>Bei einem Notfall in der Praxis muss die Software schnell und zuverlässig wichtige Informationen liefern: Medikamentenliste, Allergien, Vorerkrankungen. Medical Office hat eine Notfallansicht die diese Infos auf einen Blick zeigt.</p>
+      </div>
+      <div class="content-section">
+        <h3>⚡ Notfallansicht aufrufen</h3>
+        <ol class="step-list">
+          <li><div class="step-num">1</div><span>Patient aufrufen (F2 + F3)</span></li>
+          <li><div class="step-num">2</div><span>Notfallansicht / Zusammenfassung öffnen (oft eigene Schaltfläche oder Tab)</span></li>
+          <li><div class="step-num">3</div><span>Sofortige Übersicht: Medikamente, Allergien, Diagnosen, Blutgruppe</span></li>
+        </ol>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Notfallrelevante Informationen</div>
+          <ul>
+            <li>Dauermedikation & Dosierungen</li>
+            <li>Allergien & Unverträglichkeiten</li>
+            <li>Blutgruppe</li>
+            <li>Relevante Vorerkrankungen</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Technischer Notfall (Systemausfall)</div>
+          <ul>
+            <li>Backup-Konzept prüfen</li>
+            <li>Offline-Modus vorhanden?</li>
+            <li>Papier-Notfallformulare</li>
+            <li>IT-Notfallnummer griffbereit</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Allergien vollständig dokumentieren</div>
+        Allergien und Unverträglichkeiten sollten immer vollständig und aktuell in der Kartei dokumentiert sein. Medical Office zeigt hinterlegte Allergien prominent bei der Rezeptausstellung an – schützt vor Fehlverordnungen.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Systemausfall-Konzept</div>
+        Was tun wenn Medical Office ausfällt? Jedes MVZ braucht ein Notfallkonzept: Wer ist der Ansprechpartner? Gibt es ein aktuelles Backup? Wie lange kann man ohne das System arbeiten? Diese Fragen sollten VORHER beantwortet sein.
+      </div>
+    `,
+    questions: [
+      { q:"Was zeigt die Notfallansicht in Medical Office?", opts:["Nur die Telefonnummer des Patienten","Medikamente, Allergien, Diagnosen und Blutgruppe auf einen Blick","Nur die letzten Laborwerte","Die Abrechnungshistorie"], correct:1, expl:"Die Notfallansicht bündelt alle notfallrelevanten Informationen: Medikamente, Allergien, Diagnosen, Blutgruppe – sofort sichtbar." },
+      { q:"Warum ist die vollständige Allergie-Dokumentation so wichtig?", opts:["Für die Abrechnung","Medical Office zeigt Allergien bei der Rezeptausstellung an und schützt vor Fehlverordnungen","Nur für den Notarzt","Für die Krankenkasse"], correct:1, expl:"Dokumentierte Allergien werden prominent bei der Rezeptausstellung angezeigt – schützt aktiv vor gefährlichen Fehlverordnungen." },
+      { q:"Was ist ein Systemausfall-Konzept?", opts:["Ein Software-Update-Plan","Vorheriger Plan wie die Praxis bei IT-Ausfall weiterarbeitet","Ein Wartungsvertrag","Ein Datensicherungsplan"], correct:1, expl:"Das Systemausfall-Konzept definiert vorher: Wer hilft? Was ist der Backup? Wie lange ist Offline-Betrieb möglich?" },
+      { q:"Was sollte bei Allergien in Medical Office dokumentiert werden?", opts:["Nur Penicillin-Allergie","Alle bekannten Allergien und Unverträglichkeiten vollständig und aktuell","Nur lebensbedrohliche Allergien","Nur Medikamentenallergien"], correct:1, expl:"Alle bekannten Allergien UND Unverträglichkeiten (auch Nahrungsmittel, Kontaktallergien) sollten vollständig erfasst sein." },
+      { q:"Was ist bei einem technischen Notfall (Systemausfall) die erste Maßnahme?", opts:["Computer neu starten und warten","Nach definiertem Notfallkonzept handeln: IT kontaktieren, Backup prüfen, Papierformulare nutzen","Alle Patienten nach Hause schicken","Nichts tun"], correct:1, expl:"Das vorab definierte Notfallkonzept greift: IT benachrichtigen, Backup-Situation klären, Papierformulare für dringende Fälle nutzen." },
+      { q:"Wie schnell sollte man beim Praxisnotfall auf Patienteninformationen zugreifen können?", opts:["In 30 Minuten","So schnell wie möglich – innerhalb von Sekunden über die Notfallansicht","Erst nach Identitätsprüfung","Nur der Arzt direkt darf zugreifen"], correct:1, expl:"Die Notfallansicht ist auf schnellsten Zugriff ausgelegt – Sekunden können Leben retten." },
+      { q:"Was ist ein Offline-Modus im PVS-Kontext?", opts:["Eine gesperrte Version","Eingeschränkte Funktionalität ohne Netzwerkverbindung – lokale Daten nutzbar","Kompletter Systemausfall","Nur für Administratoren"], correct:1, expl:"Offline-Modus ermöglicht eingeschränkten Betrieb ohne Netzwerkverbindung – lokal gecachte Patientendaten bleiben verfügbar." },
+      { q:"Was ist bei der Rezeptausstellung passiert wenn ein Medikament mit einer dokumentierten Allergie kollidiert?", opts:["Nichts, Arzt muss selbst prüfen","Medical Office zeigt einen Warnhinweis über die Allergie","Das Rezept wird automatisch blockiert","Eine E-Mail wird gesendet"], correct:1, expl:"Medical Office zeigt einen deutlichen Warnhinweis wenn ein verordnetes Medikament mit einer dokumentierten Allergie kollidiert." },
+      { q:"Wo sollte die IT-Notfallnummer sein?", opts:["Nur im System gespeichert","Griffbereit und analog (Aufkleber am Telefon, Aushang) – nicht nur digital","Nur beim Admin","Nur beim Praxisinhaber"], correct:1, expl:"Bei IT-Ausfall ist die digitale Notfallnummer nicht erreichbar – immer auch analog (Aufkleber, Aushang) vorhalten." },
+      { q:"Welche Blutgruppe-Information ist in der Notfallansicht wichtig?", opts:["Nur die Blutgruppe A, B, AB oder 0","Blutgruppe UND Rhesusfaktor","Nur der Rhesusfaktor","Blutgruppe ist nicht relevant"], correct:1, expl:"Vollständige Blutgruppeninformation = Blutgruppe (A/B/AB/0) + Rhesusfaktor (positiv/negativ) – wichtig bei Notfalltransfusionen." }
+    ]
+  },
+  {
+    id:25, day:25, phase:3, title:"Abrechnung optimieren & Budgets", tag:"Controlling", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>💰 Honoraroptimierung im MVZ</h3>
+        <p>Das MVZ operiert unter wirtschaftlichem Druck. Medical Office bietet Werkzeuge zur Honoraranalyse und -optimierung: Welche Leistungen werden zu wenig abgerechnet? Wo liegen ungenutzte EBM-Potenziale? Sind alle erbrachten Leistungen vollständig dokumentiert?</p>
+      </div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="cc-title">Typische Optimierungspotenziale</div>
+          <ul>
+            <li>Vergessene Zusatzpauschalen</li>
+            <li>Nicht abgerechnete Zuschläge</li>
+            <li>Fehlende Chronikerpauschalen</li>
+            <li>DMP-Dokumentation nicht vollständig</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="cc-title">Controlling-Auswertungen</div>
+          <ul>
+            <li>Leistungsstrukturanalyse</li>
+            <li>Honorar pro Fall / pro Arzt</li>
+            <li>Vergleich Vorquartal</li>
+            <li>Punktzahl-Auswertung</li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-section">
+        <h3>📊 Regelleistungsvolumen (RLV)</h3>
+        <p>Das RLV ist das Budget das eine Praxis von der KV für bestimmte Leistungen erhält. Leistungen innerhalb des RLV werden voll vergütet, darüber liegend nur reduziert. Medical Office kann das eigene RLV-Ausschöpfung in Echtzeit anzeigen.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">💡 Frühwarnsystem RLV</div>
+        Medical Office kann bei Annäherung an das RLV-Limit eine Warnung ausgeben. So kann die Praxis rechtzeitig reagieren – z.B. bestimmte Leistungen in den Privatbereich verlagern oder das Quartal bewusst anders steuern.
+      </div>
+      <div class="warn-box">
+        <div class="ib-label">⚠️ Wirtschaftlichkeitsprüfung</div>
+        Die KV prüft regelmäßig ob Abrechnungen wirtschaftlich sind. Deutliche Abweichungen vom Durchschnitt (Prüfauffälligkeit) können zu Rückforderungen führen. Medical Office kann Vergleichswerte anzeigen.
+      </div>
+    `,
+    questions: [
+      { q:"Was ist das Regelleistungsvolumen (RLV)?", opts:["Das maximale Behandlungsvolumen pro Tag","Das Budget der KV für bestimmte Leistungen – voll vergütet innerhalb, reduziert darüber","Das Mindesthonorar","Ein Qualitätszertifikat"], correct:1, expl:"RLV ist das KV-Budget für morbiditätsbedingte Gesamtvergütung – innerhalb voll vergütet, darüber abgestaffelt." },
+      { q:"Was ist eine Zusatzpauschale im EBM?", opts:["Eine freiwillige Zusatzleistung","Eine zusätzlich abrechenbare EBM-Ziffer für spezifische Zusatzleistungen (z.B. Geriatrisches Basisassessment)","Eine Privatleistung","Ein Aufschlag für Spätabende"], correct:1, expl:"Zusatzpauschalen sind zusätzlich zur Grundpauschale abrechenbare Ziffern für definierte Mehrleistungen." },
+      { q:"Was zeigt eine Leistungsstrukturanalyse?", opts:["Welche Geräte wie oft genutzt wurden","Welche EBM-Ziffern wie häufig abgerechnet wurden – Vergleich intern und mit Fachgruppe","Welche Diagnosen gestellt wurden","Nur das Gesamthonorar"], correct:1, expl:"Leistungsstrukturanalyse zeigt die Abrechnungsstruktur – welche Ziffern wie oft, und Vergleich mit dem Fachgruppendurchschnitt." },
+      { q:"Was ist eine Prüfauffälligkeit in der Wirtschaftlichkeitsprüfung?", opts:["Eine technische Fehlermeldung","Deutliche Abweichung vom Durchschnitt die eine KV-Prüfung auslöst","Ein Qualitätsmerkmal","Eine positive Auszeichnung"], correct:1, expl:"Prüfauffälligkeit = deutliche Abweichung vom Fachgruppendurchschnitt nach oben – kann zu Rückforderungsverfahren führen." },
+      { q:"Was kann das RLV-Frühwarnsystem in Medical Office bewirken?", opts:["Nichts, nur Information","Rechtzeitige Reaktion der Praxis bevor das RLV ausgeschöpft ist – z.B. Leistungen verlagern","Automatische Begrenzung","Eine E-Mail an die KV"], correct:1, expl:"Das Frühwarnsystem ermöglicht proaktives Handeln: z.B. Leistungen in Privatbereich verlagern oder Quartalsstrategie anpassen." },
+      { q:"Was ist eine Chronikerpauschale?", opts:["Eine Pauschale für sehr alte Patienten","EBM-Pauschale für die langfristige Behandlung chronisch kranker Patienten","Eine jährliche Zahlung","Nur für Diabetes-Patienten"], correct:1, expl:"Chronikerpauschalen (wie die Chronikerpauschale EBM 03220/03221) honorieren die kontinuierliche Behandlung chronisch Kranker." },
+      { q:"Warum können nicht alle Leistungen über dem RLV in voller Höhe vergütet werden?", opts:["Weil sie qualitativ schlechter sind","Das KV-Gesamtbudget ist begrenzt – Leistungen über dem RLV werden abgestaffelt vergütet","Weil sie doppelt abgerechnet werden","Wegen Datenfehler"], correct:1, expl:"Das KV-Budget ist begrenzt – Leistungen über dem RLV-Limit werden mit reduzierten Punktwerten vergütet (Abstaffelung)." },
+      { q:"Was ist Honorar pro Fall?", opts:["Was der Patient zahlt","Das durchschnittliche Honorar pro Behandlungsfall – wichtige Kennzahl","Das Jahreshonorar","Das Honorar pro Arzt"], correct:1, expl:"Honorar pro Fall zeigt die wirtschaftliche Effizienz: Je Fall erzielte Vergütung – Vergleich über Quartale und mit Kollegen." },
+      { q:"Was sollte bei stark gesunkenen Honorareinnahmen im Vergleich zum Vorquartal als erstes geprüft werden?", opts:["Den Computer neu starten","Fallzahlen, Leistungsstruktur und vollständige Abrechnung aller erbrachten Leistungen","Den KV anrufen","Nichts tun"], correct:1, expl:"Bei Honorarrückgang: Fallzahlen prüfen (weniger Patienten?), Leistungsstruktur (Ziffern fehlen?) und ob alle Leistungen abgerechnet wurden." },
+      { q:"Welche Auswertung zeigt ob DMP-Patienten vollständig dokumentiert sind?", opts:["Die Laborauswertung","DMP-Managementauswertung / DMP-Vollständigkeitscheck in Medical Office","Die Quartalsabrechnung","Die Fallzahlauswertung"], correct:1, expl:"Medical Office bietet DMP-spezifische Auswertungen die zeigen ob alle Dokumentationspflichten erfüllt sind." }
+    ]
+  },
+  {
+    id:26, day:26, phase:3, title:"Abschluss: Dein Medical Office Workflow", tag:"Abschluss", mins:30,
+    content: `
+      <div class="content-section">
+        <h3>🎓 Du hast es geschafft!</h3>
+        <p>26 Lektionen. Täglich 30 Minuten. Von der ersten Navigation bis zur Honoraroptimierung. Du bist jetzt ein vollständig ausgebildeter Medical Office Anwender – von den Basics bis zur Automatisierung.</p>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">🏆 Deine Kernkompetenzen</div>
+        Kartei & Navigation · Terminmanagement · EBM & GOÄ Abrechnung · Überweisungen & Scheine · Briefe & Dokumentation · Labor & Befunde · Telematikinfrastruktur (TI/ePA/eAU/eRezept) · DSGVO & Datenschutz · QM & DMP · Automatisierung · Schnittstellen · Honorar-Controlling
+      </div>
+      <div class="content-section">
+        <h3>📋 Dein täglicher Workflow-Rhythmus</h3>
+        <ol class="step-list">
+          <li><div class="step-num">☀️</div><span><strong>Morgens:</strong> Aufgabenliste prüfen · Tagesplanung im Terminbuch · Laborbefunde freigeben</span></li>
+          <li><div class="step-num">📋</div><span><strong>Im Laufe des Tages:</strong> Patienten dokumentieren · Leistungen direkt abrechnen · Briefe & Rezepte</span></li>
+          <li><div class="step-num">🌙</div><span><strong>Abends:</strong> Offene Aufgaben schließen · Wiedervorlagen setzen · Dokumentation vollständig?</span></li>
+          <li><div class="step-num">📅</div><span><strong>Quartalsende:</strong> Plausibilitätsprüfung · KV-Übergabe · Statistik auswerten</span></li>
+        </ol>
+      </div>
+      <div class="content-section">
+        <h3>🚀 Weiterlernen</h3>
+        <p>Medical Office wird regelmäßig aktualisiert. Bleib auf dem Laufenden durch: Interne Schulungen, Medical-Office-Webinare, KV-Informationen zu neuen EBM-Ziffern und regelmäßige Auswertungen deiner eigenen Praxisdaten. Und: Dieses Onboarding-Programm kannst du jederzeit erweitern.</p>
+      </div>
+      <div class="tip-box" style="background:rgba(26,74,58,0.06);border:1px solid rgba(26,74,58,0.15);border-radius:10px;padding:1.2rem 1.5rem;margin-top:1.5rem;">
+        <div style="font-weight:700;color:var(--accent);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">💬 Dieses Programm erweitern</div>
+        <p style="font-size:0.88rem;color:#3a3530;">Neue Lektionen hinzufügen? Inhalte aktualisieren? Einfach dem Ersteller dieser App eine neue Anforderung schicken – das Programm ist modular und leicht erweiterbar.</p>
+      </div>
+    `,
+    questions: [
+      { q:"Was sollte täglich morgens in Medical Office als erstes geprüft werden?", opts:["Die Quartalsabrechnung","Aufgabenliste, Tagesplanung und neue Laborbefunde","Die Statistiken","Das Archiv"], correct:1, expl:"Morgenroutine: Aufgabenliste (neue Aufgaben?), Terminbuch (Tagesplanung), Laborbefunde (neue eingegangen?)" },
+      { q:"Wann sollte die Plausibilitätsprüfung vor der KV-Übergabe gemacht werden?", opts:["Am Tag der Einreichung","Einige Tage vorher – damit Zeit bleibt Fehler zu beheben","Wird automatisch gemacht","Gar nicht nötig"], correct:1, expl:"Plausibilitätsprüfung frühzeitig vor Abgabefrist – so bleibt Zeit alle Fehler zu beheben bevor es eng wird." },
+      { q:"Was ist das Wichtigste für eine vollständige Dokumentation?", opts:["Möglichst viel schreiben","Zeitnah dokumentieren – am besten direkt während oder nach der Behandlung","Einmal pro Woche","Nur bei Komplikationen"], correct:1, expl:"Zeitnahe Dokumentation ist korrekteste und vollständigste Dokumentation – je länger man wartet desto mehr geht verloren." },
+      { q:"Welche TI-Dienste sind im täglichen Betrieb am häufigsten genutzt?", opts:["Nur eRezept","eAU, eRezept und KIM","Nur KIM","Nur die ePA"], correct:1, expl:"Die täglich genutzten TI-Dienste sind: eAU (Krankschreibungen), eRezept (Verschreibungen) und KIM (Kommunikation)." },
+      { q:"Was ist bei einer GOÄ-Rechnung mit Steigerungsfaktor >3,5 Pflicht?", opts:["Nichts besonderes","Schriftliche Begründung gegenüber dem Patienten","KV-Genehmigung","Ärztekammer informieren"], correct:1, expl:"Über dem 3,5-fachen Satz ist eine schriftliche Begründung Pflicht – Medical Office erzeugt diese automatisch." },
+      { q:"Was ist der erste Schritt wenn man einen unbekannten Patienten anlegen möchte?", opts:["Sofort neu anlegen","Gründlich suchen (Name UND Geburtsdatum) um Doppeleintrag zu vermeiden","Den Arzt fragen","Die Versichertenkarte einlesen ohne Suche"], correct:1, expl:"Immer erst gründlich suchen – Doppeleinträge führen zu gespaltenen Karteien und Abrechnungsproblemen." },
+      { q:"Was sind die drei häufigsten Fehler beim Quartalsabschluss?", opts:["Zu viele Patienten, zu wenig Platz, zu langsamer Computer","Fehlende Diagnosen, nicht eingelesene Versichertenkarten, offene Ausschlussziffern","Falsche Schriftart, falsches Format, falsches Datum","Nur technische Probleme"], correct:1, expl:"Die häufigsten Fehler: Diagnosen fehlen zu Leistungen, Karten nicht eingelesen, Ausschlussziffern nicht bereinigt." },
+      { q:"Was macht Medical Office automatisch bei einem neuen Laborbefund?", opts:["Nichts","Ordnet ihn der richtigen Kartei zu und erstellt eine Aufgabe für den Arzt","Druckt ihn automatisch","Sendet ihn an die KV"], correct:1, expl:"Neuer Befund: automatische Patientenzuordnung + Benachrichtigung/Aufgabe für den Arzt – kein Befund geht verloren." },
+      { q:"Wie oft sollte die Praxiskonfiguration (Terminarten, Vorlagen, Benutzer) überprüft werden?", opts:["Nie, einmal einrichten reicht","Regelmäßig – bei Personalwechsel, neuen Anforderungen oder Softwareupdates","Monatlich zwingend","Nur bei Problemen"], correct:1, expl:"Konfiguration bei Personalwechsel, neuen Anforderungen und nach Softwareupdates prüfen – bleibt so stets aktuell." },
+      { q:"Was ist das Ziel dieses gesamten Onboarding-Programms?", opts:["Nur die Grundlagen zu zeigen","Von der ersten Navigation bis zur souveränen, effizienten Nutzung aller Medical Office Funktionen im MVZ-Alltag","Nur die Abrechnung zu erklären","Eine Zertifizierung zu erhalten"], correct:1, expl:"Das Ziel: vollständige Handlungskompetenz von Navigation bis Automatisierung – für sicheren, effizienten MVZ-Alltag mit Medical Office." }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let state = {
+  currentLesson: 1,
+  completed: [],
+  streak: 0,
+  quizQuestions: [],
+  currentQ: 0,
+  quizAnswers: [],
+  answered: false
+};
+
+try {
+  const saved = localStorage.getItem('mo_onboarding_v2');
+  if (saved) state = { ...state, ...JSON.parse(saved) };
+} catch(e){}
+
+function save() {
+  try { localStorage.setItem('mo_onboarding_v2', JSON.stringify(state)); } catch(e){}
+}
+
+// ═══════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startApp() {
+  showScreen('app');
+  renderNav();
+  loadLesson(state.currentLesson);
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function renderNav() {
+  const nav = document.getElementById('lessonNav');
+  nav.innerHTML = '';
+
+  LESSONS.forEach(l => {
+    const isDone = state.completed.includes(l.id);
+    const isCurrent = l.id === state.currentLesson;
+    const isLocked = !isDone && !isCurrent && l.id > state.currentLesson;
+
+    const row = document.createElement('div');
+    row.className = `lesson-row${isDone?' done':''}${isCurrent?' active':''}${isLocked?' locked':''}`;
+    row.innerHTML = `
+      <div class="l-num">${isDone ? '✓' : l.day}</div>
+      <span style="flex:1;line-height:1.3">${l.title}</span>
+    `;
+    if (!isLocked) row.onclick = () => loadLesson(l.id);
+    nav.appendChild(row);
+  });
+
+  const pct = Math.round((state.completed.length / 26) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ═══════════════════════════════════════
+// LESSON
+// ═══════════════════════════════════════
+function loadLesson(id) {
+  state.currentLesson = id;
+  save();
+  renderNav();
+
+  const lesson = LESSONS.find(l => l.id === id);
+  const mc = document.getElementById('mainContent');
+
+  mc.innerHTML = `
+    <div class="lesson-eyebrow">📅 Tag ${lesson.day} &nbsp;·&nbsp; ${lesson.tag} &nbsp;·&nbsp; Phase ${lesson.phase}</div>
+    <h1 class="lesson-main-title">${lesson.title}</h1>
+    <div class="lesson-meta">
+      <span>⏱ ca. ${lesson.mins} Minuten</span>
+      <span>❓ 10 MC-Fragen</span>
+    </div>
+    <div class="divider"></div>
+    ${lesson.content}
+    <button class="quiz-btn" onclick="startQuiz(${id})">
+      Quiz starten – 10 Fragen →
+    </button>
+  `;
+
+  mc.scrollTop = 0;
+}
+
+// ═══════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════
+function startQuiz(lessonId) {
+  const lesson = LESSONS.find(l => l.id === lessonId);
+  state.quizQuestions = lesson.questions;
+  state.currentQ = 0;
+  state.quizAnswers = [];
+  state.answered = false;
+
+  document.getElementById('quizTitle').textContent = lesson.title;
+  showScreen('quiz');
+  renderDots();
+  renderQ();
+}
+
+function renderDots() {
+  const c = document.getElementById('qDots');
+  c.innerHTML = '';
+  state.quizQuestions.forEach((_, i) => {
+    const d = document.createElement('div');
+    const ans = state.quizAnswers[i];
+    d.className = 'q-dot' + (i === state.currentQ ? ' current' : i < state.currentQ ? (ans ? ' done' : ' wrong') : '');
+    c.appendChild(d);
+  });
+}
+
+function renderQ() {
+  state.answered = false;
+  const q = state.quizQuestions[state.currentQ];
+  document.getElementById('qArea').innerHTML = `
+    <div class="question-wrap">
+      <div class="q-label">Frage ${state.currentQ + 1} von ${state.quizQuestions.length}</div>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((opt, i) => `
+        <button class="opt" id="opt${i}" onclick="selectOpt(${i})">
+          <div class="opt-badge">${String.fromCharCode(65+i)}</div>
+          <span>${opt}</span>
+        </button>
+      `).join('')}
+      <div class="expl" id="expl"><strong>💡 Erklärung:</strong> ${q.expl}</div>
+    </div>
+  `;
+  document.getElementById('btnNext').style.display = 'none';
+}
+
+function selectOpt(idx) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.quizQuestions[state.currentQ];
+  const correct = q.correct;
+  state.quizAnswers[state.currentQ] = (idx === correct);
+
+  document.querySelectorAll('.opt').forEach((btn, i) => {
+    if (i === correct) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+    btn.onclick = null;
+  });
+
+  document.getElementById('expl').classList.add('show');
+  document.getElementById('btnNext').style.display = 'inline-block';
+  renderDots();
+}
+
+function nextQ() {
+  state.currentQ++;
+  if (state.currentQ >= state.quizQuestions.length) {
+    showResult();
+  } else {
+    renderDots();
+    renderQ();
+  }
+}
+
+function showResult() {
+  const correct = state.quizAnswers.filter(Boolean).length;
+  const pct = Math.round((correct / 10) * 100);
+  const cls = pct >= 80 ? 'great' : pct >= 60 ? 'ok' : 'poor';
+
+  if (pct >= 60 && !state.completed.includes(state.currentLesson)) {
+    state.completed.push(state.currentLesson);
+    state.streak++;
+    save();
+  }
+
+  document.getElementById('resultNum').textContent = correct;
+  document.getElementById('resultNum').className = 'result-num ' + cls;
+  document.getElementById('resultRing').className = 'result-ring ' + cls;
+  document.getElementById('resultEmoji').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '💪';
+  document.getElementById('resultTitle').textContent = pct >= 80 ? 'Ausgezeichnet!' : pct >= 60 ? 'Gut gemacht!' : 'Weiter üben!';
+  document.getElementById('resultSub').textContent = `${correct} von 10 Fragen richtig · ${pct}%`;
+
+  showScreen('result');
+}
+
+function retryQuiz() {
+  startQuiz(state.currentLesson);
+}
+
+function goNextLesson() {
+  const next = state.currentLesson + 1;
+  if (next <= 26) {
+    state.currentLesson = next;
+    save();
+    showScreen('app');
+    renderNav();
+    loadLesson(next);
+  } else {
+    showScreen('app');
+    renderNav();
+  }
+}
+</script>
+</body>
+</html>
